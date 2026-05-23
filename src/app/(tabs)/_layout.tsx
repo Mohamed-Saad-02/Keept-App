@@ -1,0 +1,88 @@
+import React from "react";
+import { Tabs, router } from "expo-router";
+import { Platform, Pressable, View } from "react-native";
+import { Home, BarChart3, Plus, Wallet, Settings as SettingsIcon } from "lucide-react-native";
+import { useHaptics } from "../../hooks/useHaptics";
+
+export default function TabLayout() {
+  const { impact } = useHaptics();
+
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: "#10B981", // Emerald 500
+        tabBarInactiveTintColor: "#71717A", // Zinc 500
+        tabBarStyle: {
+          backgroundColor: "#18181B", // Zinc 900
+          borderTopWidth: 1,
+          borderTopColor: "#27272A", // Zinc 800
+          height: Platform.OS === "ios" ? 88 : 64,
+          paddingBottom: Platform.OS === "ios" ? 30 : 12,
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "500",
+        },
+      }}
+    >
+      {/* Home Tab */}
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Home",
+          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+        }}
+      />
+
+      {/* Analytics Tab */}
+      <Tabs.Screen
+        name="analytics"
+        options={{
+          title: "Analytics",
+          tabBarIcon: ({ color, size }) => <BarChart3 size={size} color={color} />,
+        }}
+      />
+
+      {/* Intercepted central Add Transaction Button */}
+      <Tabs.Screen
+        name="add-placeholder"
+        options={{
+          title: "Add",
+          tabBarButton: () => (
+            <Pressable
+              onPress={() => {
+                impact();
+                router.push("/add-transaction-modal" as any);
+              }}
+              className="flex-1 items-center justify-center -mt-5"
+            >
+              <View className="w-14 h-14 rounded-full bg-primary items-center justify-center shadow-glow border-4 border-background">
+                <Plus size={26} color="#09090B" strokeWidth={2.5} />
+              </View>
+            </Pressable>
+          ),
+        }}
+      />
+
+      {/* Budgets Tab */}
+      <Tabs.Screen
+        name="budgets"
+        options={{
+          title: "Budgets",
+          tabBarIcon: ({ color, size }) => <Wallet size={size} color={color} />,
+        }}
+      />
+
+      {/* Settings Tab */}
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: "Settings",
+          tabBarIcon: ({ color, size }) => <SettingsIcon size={size} color={color} />,
+        }}
+      />
+    </Tabs>
+  );
+}
