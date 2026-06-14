@@ -10,6 +10,8 @@ import {
 } from "../domain/budgetHelpers";
 import { BudgetProgress, BudgetSummary, BudgetInsight } from "../types";
 
+import { useTranslation } from "../../../lib/i18n";
+
 export interface UseBudgetsResult {
   budgets: BudgetProgress[];
   budgetSummary: BudgetSummary;
@@ -28,6 +30,7 @@ export interface UseBudgetsResult {
 export const useBudgets = (month: number, year: number): UseBudgetsResult => {
   const { transactions, categories, budgets: allBudgets } = useTransactionStore();
   const currency = useSettingsStore((state) => state.preferences.currency);
+  const { t, language } = useTranslation();
 
   return useMemo(() => {
     // 1. Filter budgets for the active month and year
@@ -48,7 +51,7 @@ export const useBudgets = (month: number, year: number): UseBudgetsResult => {
     const budgetSummary = getBudgetSummary(progresses);
     const exceededBudgets = getExceededBudgets(progresses);
     const nearLimitBudgets = getNearLimitBudgets(progresses);
-    const budgetInsights = generateBudgetInsights(progresses, currency);
+    const budgetInsights = generateBudgetInsights(progresses, currency, t);
 
     return {
       budgets: progresses,
@@ -57,5 +60,5 @@ export const useBudgets = (month: number, year: number): UseBudgetsResult => {
       nearLimitBudgets,
       budgetInsights,
     };
-  }, [allBudgets, transactions, categories, month, year, currency]);
+  }, [allBudgets, transactions, categories, month, year, currency, language, t]);
 };

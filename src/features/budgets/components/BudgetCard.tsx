@@ -15,6 +15,8 @@ import { formatCurrency } from "../../../utils/formatters";
 import { useSettingsStore } from "../../../store/settingsStore";
 import { useHaptics } from "../../../hooks/useHaptics";
 
+import { useTranslation } from "../../../lib/i18n";
+
 export interface BudgetCardProps {
   progress: BudgetProgress;
   onPress?: () => void;
@@ -24,6 +26,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ progress, onPress }) => 
   const { budget, category, spentAmount, remainingAmount, percentage, status } = progress;
   const currency = useSettingsStore((state) => state.preferences.currency);
   const { impact } = useHaptics();
+  const { t } = useTranslation();
 
   // Reanimated width value for the progress bar
   const animProgress = useSharedValue(0);
@@ -86,6 +89,13 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ progress, onPress }) => 
   const activeColor = statusColors[status];
   const isOver = status === "exceeded";
 
+  const getCategoryName = () => {
+    if (!category) return t("common.uncategorized");
+    const key = `categories.${category.id}`;
+    const trans = t(key);
+    return trans === key ? category.name : trans;
+  };
+
   return (
     <Card
       variant="default"
@@ -108,10 +118,10 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ progress, onPress }) => 
           </View>
           <View className="flex-1">
             <Text numberOfLines={1} className="text-text-primary text-base font-bold">
-              {category?.name || "Uncategorized"}
+              {getCategoryName()}
             </Text>
             <Text className="text-text-secondary text-[11px] font-semibold uppercase tracking-wider">
-              Monthly Limit
+              {t("budgets.limit")}
             </Text>
           </View>
         </View>
@@ -119,7 +129,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ progress, onPress }) => 
         {/* Status Badge */}
         <View className={`px-2.5 py-1 rounded-sm border ${activeColor.bg} ${activeColor.border}`}>
           <Text className={`text-[10px] font-bold uppercase tracking-wider ${activeColor.text}`}>
-            {status}
+            {t(`budgets.statuses.${status}`)}
           </Text>
         </View>
       </View>
@@ -130,7 +140,9 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ progress, onPress }) => 
           <Text className="text-text-primary text-lg font-extrabold">
             {formatCurrency(spentAmount, currency)}
           </Text>
-          <Text className="text-text-muted text-xs font-semibold">Spent</Text>
+          <Text className="text-text-muted text-xs font-semibold">
+            {t("common.spent")}
+          </Text>
         </View>
 
         <Text className="text-text-secondary text-xs font-bold">
@@ -150,7 +162,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ progress, onPress }) => 
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center">
           <Text className="text-text-secondary text-xs font-semibold mr-1">
-            {isOver ? "Over by:" : "Remaining:"}
+            {isOver ? t("budgets.overBy") : t("budgets.remainingCap")}
           </Text>
           <Text className={`text-xs font-extrabold ${isOver ? "text-rose-500" : "text-text-primary"}`}>
             {formatCurrency(Math.abs(remainingAmount), currency)}
@@ -158,7 +170,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ progress, onPress }) => 
         </View>
 
         <Text className="text-text-muted text-xs font-medium">
-          Limit: {formatCurrency(budget.amount, currency)}
+          {t("budgets.limit")}: {formatCurrency(budget.amount, currency)}
         </Text>
       </View>
     </Card>

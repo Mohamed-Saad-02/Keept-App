@@ -5,6 +5,7 @@ import { BudgetSummary } from "../types";
 import { Card } from "../../../components/ui/Card";
 import { formatCurrency } from "../../../utils/formatters";
 import { useSettingsStore } from "../../../store/settingsStore";
+import { useTranslation } from "../../../lib/i18n";
 
 export interface BudgetOverviewProps {
   summary: BudgetSummary;
@@ -13,12 +14,13 @@ export interface BudgetOverviewProps {
 export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
   const { totalBudgetLimit, totalSpent, totalRemaining, healthScore } = summary;
   const currency = useSettingsStore((state) => state.preferences.currency);
+  const { t } = useTranslation();
 
   const getHealthMeta = (score: number) => {
     if (score >= 90) {
       return {
-        label: "Excellent",
-        desc: "Your spending is extremely disciplined and well within limits.",
+        label: t("budgets.healthStatuses.excellent"),
+        desc: t("budgets.healthStatuses.excellentDesc"),
         color: "text-emerald-500",
         border: "border-emerald-500/25",
         bg: "bg-emerald-500/10",
@@ -27,8 +29,8 @@ export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
     }
     if (score >= 75) {
       return {
-        label: "Healthy",
-        desc: "Most of your categories are on track. Keep it up!",
+        label: t("budgets.healthStatuses.healthy"),
+        desc: t("budgets.healthStatuses.healthyDesc"),
         color: "text-blue-500",
         border: "border-blue-500/25",
         bg: "bg-blue-500/10",
@@ -37,8 +39,8 @@ export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
     }
     if (score >= 50) {
       return {
-        label: "Caution Required",
-        desc: "Multiple categories are nearing their limits. Review your targets.",
+        label: t("budgets.healthStatuses.caution"),
+        desc: t("budgets.healthStatuses.cautionDesc"),
         color: "text-amber-500",
         border: "border-amber-500/25",
         bg: "bg-amber-500/10",
@@ -46,8 +48,8 @@ export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
       };
     }
     return {
-      label: "Critical Overhead",
-      desc: "Your limits have been exceeded. Tap mock seeding or adjust caps.",
+      label: t("budgets.healthStatuses.critical"),
+      desc: t("budgets.healthStatuses.criticalDesc"),
       color: "text-rose-500",
       border: "border-rose-500/25",
       bg: "bg-rose-500/10",
@@ -67,7 +69,7 @@ export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
         <Card variant="default" className="flex-[1.2] p-5 justify-between">
           <View className="mb-4">
             <Text className="text-text-secondary text-[10px] font-bold uppercase tracking-wider mb-1">
-              Monthly Budget Cap
+              {t("modals.budget.editTitle")}
             </Text>
             <Text className="text-text-primary text-2xl font-black">
               {formatCurrency(totalBudgetLimit, currency)}
@@ -79,7 +81,7 @@ export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
               <View className="flex-row items-center mb-0.5">
                 <TrendingDown size={12} color="#F43F5E" />
                 <Text className="text-text-secondary text-[9px] font-bold uppercase tracking-wider ml-1">
-                  Spent
+                  {t("common.spent")}
                 </Text>
               </View>
               <Text numberOfLines={1} className="text-text-primary text-sm font-extrabold">
@@ -91,7 +93,7 @@ export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
               <View className="flex-row items-center mb-0.5">
                 <TrendingUp size={12} color={isNetOver ? "#F43F5E" : "#10B981"} />
                 <Text className="text-text-secondary text-[9px] font-bold uppercase tracking-wider ml-1">
-                  {isNetOver ? "Over" : "Left"}
+                  {isNetOver ? t("common.expenses") : t("common.remaining")}
                 </Text>
               </View>
               <Text
@@ -109,7 +111,7 @@ export const BudgetOverview: React.FC<BudgetOverviewProps> = ({ summary }) => {
           <View className="absolute -top-10 -right-10 w-20 h-20 rounded-full bg-primary/5 blur-xl" />
           
           <Text className="text-text-secondary text-[9px] font-bold uppercase tracking-wider mb-2">
-            Budget Health
+            {t("budgets.budgetHealth")}
           </Text>
 
           {/* Circular representation containing score */}

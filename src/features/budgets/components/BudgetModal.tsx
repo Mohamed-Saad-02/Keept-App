@@ -11,6 +11,8 @@ import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
 import { useHaptics } from "../../../hooks/useHaptics";
 
+import { useTranslation } from "../../../lib/i18n";
+
 export interface BudgetModalProps {
   visible: boolean;
   onClose: () => void;
@@ -19,18 +21,10 @@ export interface BudgetModalProps {
   activeYear: number;
 }
 
-const budgetFormSchema = z.object({
-  amount: z
-    .string()
-    .min(1, "Amount is required")
-    .refine((val) => {
-      const num = parseFloat(val);
-      return !isNaN(num) && num > 0;
-    }, "Please enter a valid amount greater than 0"),
-  categoryId: z.string().min(1, "Please select a category"),
-});
-
-type BudgetFormData = z.infer<typeof budgetFormSchema>;
+type BudgetFormData = {
+  amount: string;
+  categoryId: string;
+};
 
 export const BudgetModal: React.FC<BudgetModalProps> = ({
   visible,
@@ -42,6 +36,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   const { categories, budgets, createBudget, updateBudget, deleteBudget } =
     useTransactionStore();
   const { impact, notification, selection } = useHaptics();
+  const { t, language } = useTranslation();
 
   const isEditMode = !!budget;
 
@@ -49,6 +44,20 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   const expenseCategories = useMemo(() => {
     return categories.filter((c) => c.type === "expense");
   }, [categories]);
+
+  // Dynamically memoized validation schema for language-aware error messages
+  const budgetFormSchema = useMemo(() => {
+    return z.object({
+      amount: z
+        .string()
+        .min(1, language === "ar" ? "المبلغ مطلوب" : "Amount is required")
+        .refine((val) => {
+          const num = parseFloat(val);
+          return !isNaN(num) && num > 0;
+        }, language === "ar" ? "يجب أن يكون المبلغ رقماً موجباً" : "Please enter a valid amount greater than 0"),
+      categoryId: z.string().min(1, language === "ar" ? "برجاء اختيار الفئة" : "Please select a category"),
+    });
+  }, [language]);
 
   const {
     control,
@@ -103,7 +112,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       if (duplicate) {
         setError("categoryId", {
           type: "manual",
-          message: "A budget already exists for this category in the selected month.",
+          message: t("modals.budget.duplicateError"),
         });
         notification("warning");
         return;
@@ -134,7 +143,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
     <Modal
       visible={visible}
       onClose={onClose}
-      title={isEditMode ? "Modify Spending Limit" : "Create Category Budget"}
+      title={isEditMode ? t("modals.budget.editTitle") : t("modals.budget.createTitle")}
     >
       <ScrollView showsVerticalScrollIndicator={false} className="space-y-4">
         
@@ -144,7 +153,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           name="amount"
           render={({ field: { onChange, onBlur, value } }) => (
             <Input
-              label="Budget Limit Amount"
+              label={t("modals.budget.amountLabel")}
               placeholder="e.g. 500"
               keyboardType="numeric"
               value={value}
@@ -161,7 +170,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
         {/* Category Selector */}
         <View className="mb-4">
           <Text className="text-text-secondary text-sm font-medium mb-2 px-0.5">
-            Category
+            {t("modals.budget.categoryLabel")}
           </Text>
 
           {isEditMode ? (
@@ -212,7 +221,11 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                             style={{ color: isSelected ? cat.color : "#A1A1AA" }}
                             className="text-xs font-extrabold"
                           >
-                            {cat.name}
+                            {(() => {
+                              const key = `categories.${cat.id}`;
+                              const trans = t(key);
+                              return trans === key ? cat.name : trans;
+                            })()}
                           </Text>
                         </Pressable>
                       );
@@ -243,7 +256,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
 
           <View className="flex-1">
             <Button
-              label={isEditMode ? "Update Limit" : "Establish Budget"}
+              label={isEditMode ? t("modals.budget.submitEdit") : t("modals.budget.submitCreate")}
               onPress={handleSubmit(onSubmit)}
               variant="primary"
               loading={isSubmitting}

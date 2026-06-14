@@ -26,12 +26,15 @@ import { CategoryBreakdown } from "../../features/analytics/components/CategoryB
 import { MonthlyTrendChart } from "../../features/analytics/components/MonthlyTrendChart";
 import { InsightsCard } from "../../features/analytics/components/InsightsCard";
 
+import { useTranslation } from "../../lib/i18n";
+
 export default function HomeDashboard() {
   const { transactions, categories, addTransaction, createBudget, resetAll } =
     useTransactionStore();
   const { preferences } = useSettingsStore();
   const { impact, selection } = useHaptics();
   const [refreshing, setRefreshing] = useState(false);
+  const { t } = useTranslation();
 
   // Aggregate all metrics and insights using custom hook
   const { summary, categoryBreakdown, monthlyTrend, insights } = useAnalytics();
@@ -39,9 +42,9 @@ export default function HomeDashboard() {
   // Dynamic greetings based on hours of day
   const getGreeting = () => {
     const hr = new Date().getHours();
-    if (hr < 12) return "Good morning";
-    if (hr < 18) return "Good afternoon";
-    return "Good evening";
+    if (hr < 12) return t("dashboard.greetings.morning");
+    if (hr < 18) return t("dashboard.greetings.afternoon");
+    return t("dashboard.greetings.evening");
   };
 
   // Pull-to-refresh emulation
@@ -89,8 +92,8 @@ export default function HomeDashboard() {
         <View className="w-12 h-12 rounded-full bg-danger/10 border border-danger/25 items-center justify-center mb-1.5 active:bg-danger/20">
           <ArrowDownRight size={22} color="#F43F5E" />
         </View>
-        <Text className="text-[10px] text-text-secondary font-semibold">
-          Expense
+        <Text className="text-[10px] text-text-secondary font-semibold text-center">
+          {t("common.expenses")}
         </Text>
       </Pressable>
 
@@ -108,8 +111,8 @@ export default function HomeDashboard() {
         <View className="w-12 h-12 rounded-full bg-primary/10 border border-primary/25 items-center justify-center mb-1.5 active:bg-primary/20">
           <ArrowUpRight size={22} color="#10B981" />
         </View>
-        <Text className="text-[10px] text-text-secondary font-semibold">
-          Income
+        <Text className="text-[10px] text-text-secondary font-semibold text-center">
+          {t("common.income")}
         </Text>
       </Pressable>
 
@@ -124,8 +127,8 @@ export default function HomeDashboard() {
         <View className="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/25 items-center justify-center mb-1.5 active:bg-blue-500/20">
           <List size={22} color="#3B82F6" />
         </View>
-        <Text className="text-[10px] text-text-secondary font-semibold">
-          History
+        <Text className="text-[10px] text-text-secondary font-semibold text-center">
+          {t("dashboard.actions.history")}
         </Text>
       </Pressable>
 
@@ -140,8 +143,8 @@ export default function HomeDashboard() {
         <View className="w-12 h-12 rounded-full bg-violet-500/10 border border-violet-500/25 items-center justify-center mb-1.5 active:bg-violet-500/20">
           <BarChart3 size={22} color="#8B5CF6" />
         </View>
-        <Text className="text-[10px] text-text-secondary font-semibold">
-          Analytics
+        <Text className="text-[10px] text-text-secondary font-semibold text-center">
+          {t("dashboard.actions.viewStats")}
         </Text>
       </Pressable>
     </View>
@@ -167,7 +170,7 @@ export default function HomeDashboard() {
           >
             <RefreshCcw size={12} color="#A1A1AA" />
             <Text className="text-text-secondary text-xs ml-1.5 font-medium">
-              Reload Mock
+              {t("settings.seeding.seedBtn")}
             </Text>
           </Pressable>
         )}
@@ -182,7 +185,7 @@ export default function HomeDashboard() {
         <View className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-primary/10 blur-xl" />
         <View className="flex-row items-center justify-between mb-1.5">
           <Text className="text-text-secondary text-xs font-medium">
-            Net Worth
+            {t("dashboard.netWorth")}
           </Text>
           <Wallet size={16} color="#10B981" />
         </View>
@@ -200,7 +203,7 @@ export default function HomeDashboard() {
           <View className="flex-row items-center mb-1">
             <TrendingUp size={14} color="#10B981" />
             <Text className="text-text-secondary text-[10px] ml-1 font-semibold uppercase tracking-wider">
-              Income
+              {t("common.income")}
             </Text>
           </View>
           <Text numberOfLines={1} className="text-primary text-base font-bold">
@@ -212,7 +215,7 @@ export default function HomeDashboard() {
           <View className="flex-row items-center mb-1">
             <TrendingDown size={14} color="#F43F5E" />
             <Text className="text-text-secondary text-[10px] ml-1 font-semibold uppercase tracking-wider">
-              Expenses
+              {t("common.expenses")}
             </Text>
           </View>
           <Text numberOfLines={1} className="text-danger text-base font-bold">
@@ -230,13 +233,13 @@ export default function HomeDashboard() {
           <View className="flex-row items-center mb-1">
             <Percent size={13} color="#3B82F6" />
             <Text className="text-text-secondary text-[10px] ml-1 font-semibold uppercase tracking-wider">
-              Savings Rate
+              {t("dashboard.savingsRate")}
             </Text>
           </View>
           <Text className="text-text-secondary text-xs mt-1">
             {summary.savingsRate > 0
-              ? `You saved ${Math.round(summary.savingsRate)}% of your earnings this month.`
-              : "No positive savings registered this cycle."}
+              ? t("dashboard.savedPercentage", { percent: Math.round(summary.savingsRate) })
+              : t("dashboard.noSavings")}
           </Text>
         </View>
         <View className="bg-blue-500/10 border border-blue-500/25 px-3 py-2 rounded-md">
@@ -253,7 +256,7 @@ export default function HomeDashboard() {
       {insights.length > 0 && (
         <View className="mb-4">
           <Text className="text-text-primary text-base font-bold mb-3">
-            Financial Insights
+            {t("dashboard.financialInsights")}
           </Text>
           {insights.slice(0, 3).map((ins, idx) => (
             <InsightsCard key={ins.id} insight={ins} index={idx} />
@@ -267,7 +270,7 @@ export default function HomeDashboard() {
       {/* Category breakdown rows (max 3 items) */}
       <View className="mb-4">
         <Text className="text-text-primary text-base font-bold mb-3">
-          Top Categories
+          {t("analytics.topCategories")}
         </Text>
         <CategoryBreakdown breakdown={categoryBreakdown} limit={3} />
       </View>
@@ -275,7 +278,7 @@ export default function HomeDashboard() {
       {/* Recent Activity title */}
       <View className="flex-row items-center justify-between mt-4 mb-2">
         <Text className="text-text-primary text-base font-bold">
-          Recent Activity
+          {t("dashboard.recentActivity")}
         </Text>
         {transactions.length > 0 && (
           <Pressable
@@ -285,7 +288,9 @@ export default function HomeDashboard() {
             }}
             className="px-2 py-1 active:opacity-75"
           >
-            <Text className="text-primary text-xs font-semibold">See All</Text>
+            <Text className="text-primary text-xs font-semibold">
+              {t("dashboard.seeAll")}
+            </Text>
           </Pressable>
         )}
       </View>
@@ -316,10 +321,10 @@ export default function HomeDashboard() {
         ListHeaderComponent={renderDashboardHeader}
         ListEmptyComponent={
           <EmptyState
-            title="No Transactions Logged"
-            description="Start managing your budgets effectively by adding your incomes or expenses."
+            title={t("dashboard.emptyState.title")}
+            description={t("dashboard.emptyState.description")}
             icon={Wallet}
-            actionLabel="Seed Realistic Mock Data"
+            actionLabel={t("dashboard.emptyState.action")}
             onAction={seedMockData}
           />
         }

@@ -3,9 +3,11 @@ import { Tabs, router } from "expo-router";
 import { Platform, Pressable, View } from "react-native";
 import { Home, BarChart3, Plus, Wallet, Settings as SettingsIcon } from "lucide-react-native";
 import { useHaptics } from "../../hooks/useHaptics";
+import { useTranslation } from "../../lib/i18n";
 
 export default function TabLayout() {
   const { impact } = useHaptics();
+  const { t } = useTranslation();
 
   return (
     <Tabs
@@ -31,7 +33,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: t("tabs.home"),
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
         }}
       />
@@ -40,7 +42,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="analytics"
         options={{
-          title: "Analytics",
+          title: t("tabs.analytics"),
           tabBarIcon: ({ color, size }) => <BarChart3 size={size} color={color} />,
         }}
       />
@@ -49,7 +51,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="add-placeholder"
         options={{
-          title: "Add",
+          title: t("common.add"),
           tabBarButton: () => (
             <Pressable
               onPress={() => {
@@ -70,7 +72,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="budgets"
         options={{
-          title: "Budgets",
+          title: t("tabs.budgets"),
           tabBarIcon: ({ color, size }) => <Wallet size={size} color={color} />,
         }}
       />
@@ -79,7 +81,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Settings",
+          title: t("tabs.settings"),
           tabBarIcon: ({ color, size }) => <SettingsIcon size={size} color={color} />,
         }}
       />

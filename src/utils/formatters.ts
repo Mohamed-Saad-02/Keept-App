@@ -1,5 +1,8 @@
+import { useSettingsStore } from "../store/settingsStore";
+
 export const formatCurrency = (amount: number, currency: string = "USD"): string => {
-  const formatter = new Intl.NumberFormat("en-US", {
+  const locale = useSettingsStore.getState().preferences.locale || "en-US";
+  const formatter = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: currency,
     minimumFractionDigits: 2,
@@ -9,6 +12,7 @@ export const formatCurrency = (amount: number, currency: string = "USD"): string
 };
 
 export const formatDate = (dateString: string): string => {
+  const locale = useSettingsStore.getState().preferences.locale || "en-US";
   try {
     const date = new Date(dateString);
     const today = new Date();
@@ -21,12 +25,12 @@ export const formatDate = (dateString: string): string => {
     const yesterdayZero = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate()).getTime();
 
     if (dateZero === todayZero) {
-      return "Today";
+      return locale.startsWith("ar") ? "اليوم" : "Today";
     } else if (dateZero === yesterdayZero) {
-      return "Yesterday";
+      return locale.startsWith("ar") ? "أمس" : "Yesterday";
     }
 
-    return date.toLocaleDateString("en-US", {
+    return date.toLocaleDateString(locale, {
       month: "short",
       day: "numeric",
       year: "numeric",

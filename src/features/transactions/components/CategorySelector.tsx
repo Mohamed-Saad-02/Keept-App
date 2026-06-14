@@ -3,6 +3,7 @@ import { View, Text, Pressable } from "react-native";
 import * as LucideIcons from "lucide-react-native";
 import { Category } from "../../../types";
 import { useHaptics } from "../../../hooks/useHaptics";
+import { useTranslation } from "../../../lib/i18n";
 
 export interface CategorySelectorProps {
   categories: Category[];
@@ -16,10 +17,17 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
   onSelect,
 }) => {
   const { selection } = useHaptics();
+  const { t } = useTranslation();
 
   const handleSelect = (id: string) => {
     selection();
     onSelect(id);
+  };
+
+  const getCategoryName = (cat: Category) => {
+    const key = `categories.${cat.id}`;
+    const trans = t(key);
+    return trans === key ? cat.name : trans;
   };
 
   return (
@@ -59,7 +67,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
               className={`text-[10px] font-semibold text-center`}
               numberOfLines={1}
             >
-              {cat.name}
+              {getCategoryName(cat)}
             </Text>
           </Pressable>
         );

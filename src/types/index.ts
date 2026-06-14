@@ -40,9 +40,10 @@ export interface Budget {
 export type ThemePreference = "light" | "dark" | "system";
 
 export interface UserPreferences {
-  currency: string; // e.g. "USD", "EUR", "PKR"
+  currency: string; // e.g. "USD", "EUR", "PKR", "EGP"
   theme: ThemePreference;
   hapticsEnabled: boolean;
   biometricsEnabled: boolean;
-  locale: string; // e.g. "en-US"
+  locale: "en-US" | "ar-EG";
+  language: "en" | "ar";
 }

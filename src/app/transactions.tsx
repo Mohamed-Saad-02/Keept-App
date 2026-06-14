@@ -20,6 +20,7 @@ import { Modal } from "../components/ui/Modal";
 import { Input } from "../components/ui/Input";
 import { useHaptics } from "../hooks/useHaptics";
 import { formatCurrency } from "../utils/formatters";
+import { useTranslation } from "../lib/i18n";
 import {
   filterTransactions,
   groupTransactionsByDate,
@@ -42,6 +43,7 @@ export default function TransactionsScreen() {
   } = useTransactionStore();
   const { preferences } = useSettingsStore();
   const { impact, selection, notification } = useHaptics();
+  const { t } = useTranslation();
 
   // Search input state for debouncing
   const [searchVal, setSearchVal] = useState(filters.searchQuery);
@@ -133,20 +135,20 @@ export default function TransactionsScreen() {
     <Modal
       visible={isFilterModalOpen}
       onClose={() => setIsFilterModalOpen(false)}
-      title="Filter Transactions"
+      title={t("transactions.filters.title")}
     >
       <ScrollView showsVerticalScrollIndicator={false} className="space-y-5">
         {/* Transaction Type Filter */}
         <Text className="text-text-secondary text-sm font-semibold mb-2">
-          Flow Type
+          {t("transactions.filters.flowType")}
         </Text>
         <View className="flex-row bg-surface p-1 rounded-md border border-border mb-4">
-          {(["all", "expense", "income"] as const).map((t) => {
-            const isSelected = filters.type === t;
+          {(["all", "expense", "income"] as const).map((opt) => {
+            const isSelected = filters.type === opt;
             return (
               <Pressable
-                key={t}
-                onPress={() => handleTypeFilterSelect(t)}
+                key={opt}
+                onPress={() => handleTypeFilterSelect(opt)}
                 className={`flex-1 py-2 rounded-sm items-center ${
                   isSelected ? "bg-elevated" : ""
                 }`}
@@ -156,7 +158,7 @@ export default function TransactionsScreen() {
                     isSelected ? "text-primary" : "text-text-secondary"
                   }`}
                 >
-                  {t}
+                  {t(`transactions.filters.types.${opt}`)}
                 </Text>
               </Pressable>
             );
@@ -165,25 +167,25 @@ export default function TransactionsScreen() {
 
         {/* Date Filters */}
         <Text className="text-text-secondary text-sm font-semibold mb-2">
-          Date Scope
+          {t("transactions.filters.dateScope")}
         </Text>
         <View className="flex-row gap-3 mb-4">
           <View className="flex-1">
             <Input
-              label="Start Date"
+              label={t("transactions.filters.startDate")}
               placeholder="YYYY-MM-DD"
               value={filters.startDate || ""}
               onChangeText={(txt) => setFilters({ startDate: txt || null })}
-              helperText="Format YYYY-MM-DD"
+              helperText={t("transactions.filters.dateFormat")}
             />
           </View>
           <View className="flex-1">
             <Input
-              label="End Date"
+              label={t("transactions.filters.endDate")}
               placeholder="YYYY-MM-DD"
               value={filters.endDate || ""}
               onChangeText={(txt) => setFilters({ endDate: txt || null })}
-              helperText="Format YYYY-MM-DD"
+              helperText={t("transactions.filters.dateFormat")}
             />
           </View>
         </View>
@@ -191,7 +193,7 @@ export default function TransactionsScreen() {
         {/* Reset Buttons */}
         <View className="flex-row gap-3 mt-4">
           <Button
-            label="Clear All"
+            label={t("transactions.filters.clearAll")}
             onPress={() => {
               selection();
               resetFilters();
@@ -200,7 +202,7 @@ export default function TransactionsScreen() {
             className="flex-1 border-border-light"
           />
           <Button
-            label="Apply Filters"
+            label={t("transactions.filters.apply")}
             onPress={() => {
               impact();
               setIsFilterModalOpen(false);
@@ -228,7 +230,7 @@ export default function TransactionsScreen() {
         </Pressable>
         
         <Text className="text-text-primary text-lg font-bold">
-          Transactions
+          {t("transactions.title")}
         </Text>
         
         <Pressable
@@ -257,7 +259,7 @@ export default function TransactionsScreen() {
       <View className="mb-4 flex-row items-center border border-border bg-surface rounded-md px-3 h-12">
         <Search size={18} color="#71717A" />
         <TextInput
-          placeholder="Search note, payee, or category..."
+          placeholder={t("transactions.searchPlaceholder")}
           placeholderTextColor="#71717A"
           value={searchVal}
           onChangeText={setSearchVal}
@@ -297,7 +299,7 @@ export default function TransactionsScreen() {
                 !filters.categoryId ? "text-primary" : "text-text-secondary"
               }`}
             >
-              All Categories
+              {t("transactions.allCategories")}
             </Text>
           </Pressable>
 
@@ -318,7 +320,11 @@ export default function TransactionsScreen() {
                   style={{ color: isSelected ? cat.color : "#A1A1AA" }}
                   className="text-xs font-semibold"
                 >
-                  {cat.name}
+                  {(() => {
+                    const key = `categories.${cat.id}`;
+                    const trans = t(key);
+                    return trans === key ? cat.name : trans;
+                  })()}
                 </Text>
               </Pressable>
             );
@@ -333,10 +339,18 @@ export default function TransactionsScreen() {
         stickyHeaderIndices={filteredAndFlattenedList.stickyIndices}
         renderItem={({ item }) => {
           if (item.type === "header") {
+            const getHeaderTitle = (title: string) => {
+              if (title === "Today") return t("common.today");
+              if (title === "Yesterday") return t("common.yesterday");
+              if (title === "This Week") return t("transactions.thisWeek");
+              if (title === "Older") return t("transactions.older");
+              return title;
+            };
+
             return (
               <View className="bg-background py-2 px-1 border-b border-border/10">
                 <Text className="text-text-secondary text-xs font-bold uppercase tracking-widest">
-                  {item.title}
+                  {getHeaderTitle(item.title)}
                 </Text>
               </View>
             );
@@ -354,10 +368,10 @@ export default function TransactionsScreen() {
         }}
         ListEmptyComponent={
           <EmptyState
-            title="No Matching Transactions"
-            description="Adjust your search keywords or reset active filters to view records."
+            title={t("transactions.emptyState.title")}
+            description={t("transactions.emptyState.description")}
             icon={SlidersHorizontal}
-            actionLabel="Reset Search Filters"
+            actionLabel={t("transactions.emptyState.action")}
             onAction={() => {
               selection();
               resetFilters();
@@ -385,7 +399,7 @@ export default function TransactionsScreen() {
             numberOfLines={1}
             className="text-text-primary text-sm font-semibold ml-3 flex-1"
           >
-            Deleted: {lastDeletedTransaction?.title}
+            {t("transactions.deletedToast", { title: lastDeletedTransaction?.title || "" })}
           </Text>
         </View>
         
@@ -393,7 +407,7 @@ export default function TransactionsScreen() {
           onPress={handleUndoPress}
           className="bg-primary px-4 py-2 rounded-sm active:opacity-90"
         >
-          <Text className="text-background font-bold text-xs">Undo</Text>
+          <Text className="text-background font-bold text-xs">{t("transactions.undo")}</Text>
         </Pressable>
       </Animated.View>
 

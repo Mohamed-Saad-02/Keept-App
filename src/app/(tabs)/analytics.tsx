@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { BarChart3, TrendingUp, DollarSign } from "lucide-react-native";
 import { useTransactionStore } from "../../store/transactionStore";
 import { useSettingsStore } from "../../store/settingsStore";
@@ -9,12 +9,14 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { Card } from "../../components/ui/Card";
 import { formatCurrency } from "../../utils/formatters";
 import { useHaptics } from "../../hooks/useHaptics";
+import { useTranslation } from "../../lib/i18n";
 
 export default function AnalyticsScreen() {
   const { transactions, categories } = useTransactionStore();
   const { preferences } = useSettingsStore();
   const { selection } = useHaptics();
   const [activeTab, setActiveTab] = useState<"expense" | "income">("expense");
+  const { t } = useTranslation();
 
   // Handle filter tap
   const handleTabChange = (type: "expense" | "income") => {
@@ -83,10 +85,10 @@ export default function AnalyticsScreen() {
       {/* Title */}
       <View className="mb-5">
         <Text className="text-text-secondary text-xs font-semibold uppercase tracking-wider">
-          Statistics
+          {t("tabs.analytics")}
         </Text>
         <Text className="text-text-primary text-2xl font-black mt-0.5">
-          Analytics.
+          {t("analytics.title")}
         </Text>
       </View>
 
@@ -103,7 +105,7 @@ export default function AnalyticsScreen() {
               activeTab === "expense" ? "text-danger" : "text-text-secondary"
             }`}
           >
-            Expenses
+            {t("common.expenses")}
           </Text>
         </Pressable>
         
@@ -118,7 +120,7 @@ export default function AnalyticsScreen() {
               activeTab === "income" ? "text-primary" : "text-text-secondary"
             }`}
           >
-            Income
+            {t("common.income")}
           </Text>
         </Pressable>
       </View>
@@ -130,14 +132,16 @@ export default function AnalyticsScreen() {
             data={chartData.data}
             labels={chartData.labels}
             color={activeTab === "expense" ? "#F43F5E" : "#10B981"}
-            title={`7-Day Cashflow (${activeTab === "expense" ? "Out" : "In"})`}
+            title={`${t("analytics.monthlyFlow")} (${
+              activeTab === "expense" ? t("common.spent") : t("common.income")
+            })`}
           />
 
           {/* Grand Total display */}
           <Card variant="outline" className="p-4 mb-6 flex-row items-center justify-between">
             <View>
               <Text className="text-text-secondary text-xs font-medium">
-                Total {activeTab === "expense" ? "Spent" : "Earned"}
+                {activeTab === "expense" ? t("analytics.totalSpent") : t("common.income")}
               </Text>
               <Text className="text-text-primary text-xl font-bold mt-1">
                 {formatCurrency(categoryBreakdown.grandTotal, preferences.currency)}
@@ -148,7 +152,7 @@ export default function AnalyticsScreen() {
                 activeTab === "expense" ? "bg-danger/10" : "bg-primary/10"
               }`}
             >
-              <DollarSign
+              <TrendingUp
                 size={20}
                 color={activeTab === "expense" ? "#F43F5E" : "#10B981"}
               />
@@ -157,7 +161,7 @@ export default function AnalyticsScreen() {
 
           {/* Category breakdown listing */}
           <Text className="text-text-primary text-base font-bold mb-3">
-            Category Breakdown
+            {t("analytics.breakdownTitle")}
           </Text>
           
           <View className="space-y-4 mb-8">
@@ -201,10 +205,8 @@ export default function AnalyticsScreen() {
         </React.Fragment>
       ) : (
         <EmptyState
-          title={`No ${activeTab === "expense" ? "Expenses" : "Income"} Found`}
-          description={`Add a transaction in the ${
-            activeTab === "expense" ? "expense" : "income"
-          } category to generate analytics.`}
+          title={t("analytics.emptyState.title")}
+          description={t("analytics.emptyState.description")}
           icon={BarChart3}
         />
       )}

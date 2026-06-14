@@ -133,12 +133,15 @@ export const getNearLimitBudgets = (progresses: BudgetProgress[]): BudgetProgres
   return progresses.filter((p) => p.status === "warning" || p.status === "danger");
 };
 
+import { formatCurrency } from "../../../utils/formatters";
+
 /**
  * Generates rule-based financial insights based on budget progress.
  */
 export const generateBudgetInsights = (
   progresses: BudgetProgress[],
-  currency: string
+  currency: string,
+  t: (key: string, replace?: Record<string, string | number>) => string
 ): BudgetInsight[] => {
   const insights: BudgetInsight[] = [];
   const now = new Date();
@@ -150,31 +153,44 @@ export const generateBudgetInsights = (
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
   progresses.forEach((p) => {
-    const categoryName = p.category?.name || "Category";
-    const formattedLimit = `${Math.round(p.budget.amount)} ${currency}`;
-    const formattedSpent = `${Math.round(p.spentAmount)} ${currency}`;
-    const formattedOver = `${Math.round(p.spentAmount - p.budget.amount)} ${currency}`;
-    const formattedRemaining = `${Math.round(p.remainingAmount)} ${currency}`;
+    const catKey = `categories.${p.budget.categoryId}`;
+    const localizedCatName = t(catKey);
+    const categoryName = localizedCatName === catKey ? (p.category?.name || "Category") : localizedCatName;
+
+    const formattedLimit = formatCurrency(p.budget.amount, currency);
+    const formattedSpent = formatCurrency(p.spentAmount, currency);
+    const formattedOver = formatCurrency(p.spentAmount - p.budget.amount, currency);
+    const formattedRemaining = formatCurrency(Math.abs(p.remainingAmount), currency);
 
     if (p.status === "exceeded") {
       insights.push({
         id: `insight-exceeded-${p.budget.id}`,
-        title: `${categoryName} Exceeded`,
-        description: `You have exceeded your ${formattedLimit} budget by ${formattedOver}. Consider pausing non-essential purchases.`,
+        title: t("budgets.insights.exceededTitle", { category: categoryName }),
+        description: t("budgets.insights.exceededDesc", {
+          limit: formattedLimit,
+          over: formattedOver,
+        }),
         type: "danger",
       });
     } else if (p.status === "danger") {
       insights.push({
         id: `insight-danger-${p.budget.id}`,
-        title: `${categoryName} Budget Alert`,
-        description: `Critical: You have used ${Math.round(p.percentage)}% of your ${formattedLimit} budget. Only ${formattedRemaining} remains.`,
+        title: t("budgets.insights.dangerTitle", { category: categoryName }),
+        description: t("budgets.insights.dangerDesc", {
+          percent: Math.round(p.percentage),
+          limit: formattedLimit,
+          remaining: formattedRemaining,
+        }),
         type: "danger",
       });
     } else if (p.status === "warning") {
       insights.push({
         id: `insight-warning-${p.budget.id}`,
-        title: `${categoryName} Limit Nearing`,
-        description: `Caution: You have consumed ${Math.round(p.percentage)}% of your budget. You have ${formattedRemaining} left.`,
+        title: t("budgets.insights.warningTitle", { category: categoryName }),
+        description: t("budgets.insights.warningDesc", {
+          percent: Math.round(p.percentage),
+          remaining: formattedRemaining,
+        }),
         type: "warning",
       });
     } else if (p.status === "safe" && p.percentage > 0) {
@@ -187,8 +203,10 @@ export const generateBudgetInsights = (
           const projectedOver = Math.round(projectedSpend - p.budget.amount);
           insights.push({
             id: `insight-projection-${p.budget.id}`,
-            title: `${categoryName} Pacing High`,
-            description: `At your current rate, you will exceed this budget by approximately ${projectedOver} ${currency} by month-end.`,
+            title: t("budgets.insights.projectionTitle", { category: categoryName }),
+            description: t("budgets.insights.projectionDesc", {
+              over: formatCurrency(projectedOver, currency),
+            }),
             type: "warning",
           });
           return; // Skip normal safe message to show projection warning
@@ -197,8 +215,12 @@ export const generateBudgetInsights = (
 
       insights.push({
         id: `insight-safe-${p.budget.id}`,
-        title: `${categoryName} Spending Stable`,
-        description: `${categoryName} spending is well under control with ${formattedRemaining} of your ${formattedLimit} budget left.`,
+        title: t("budgets.insights.safeTitle", { category: categoryName }),
+        description: t("budgets.insights.safeDesc", {
+          category: categoryName,
+          remaining: formattedRemaining,
+          limit: formattedLimit,
+        }),
         type: "positive",
       });
     }

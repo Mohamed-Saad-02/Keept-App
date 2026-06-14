@@ -13,30 +13,38 @@ import { Header } from "../components/ui/Header";
 import { CategorySelector } from "../features/transactions/components/CategorySelector";
 import { useHaptics } from "../hooks/useHaptics";
 
-// Zod Schema definition
-const transactionFormSchema = z.object({
-  title: z.string().min(1, "Title is required").max(40, "Title is too long"),
-  amount: z
-    .string()
-    .min(1, "Amount is required")
-    .refine((val) => !isNaN(parseFloat(val)) && parseFloat(val) > 0, {
-      message: "Amount must be a positive number",
-    }),
-  type: z.enum(["income", "expense"]),
-  categoryId: z.string().min(1, "Please select a category"),
-  note: z.string().max(100, "Note is too long").optional(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
-});
-
-type TransactionFormValues = z.infer<typeof transactionFormSchema>;
+import { useTranslation } from "../lib/i18n";
 
 export default function AddTransactionModal() {
   const { categories, transactions, addTransaction, updateTransaction } = useTransactionStore();
   const { impact, notification, selection } = useHaptics();
+  const { t, language } = useTranslation();
   
   // Expo Router search parameters check if opening in Edit mode or Quick Action trigger
   const { id, type } = useLocalSearchParams<{ id?: string; type?: "income" | "expense" }>();
   const isEditing = !!id;
+
+  // Dynamically memoized validation schema for language-aware error messages
+  const transactionFormSchema = useMemo(() => {
+    return z.object({
+      title: z
+        .string()
+        .min(1, language === "ar" ? "الوصف مطلوب" : "Title is required")
+        .max(40, language === "ar" ? "الوصف طويل جداً" : "Title is too long"),
+      amount: z
+        .string()
+        .min(1, language === "ar" ? "المبلغ مطلوب" : "Amount is required")
+        .refine((val) => !isNaN(parseFloat(val)) && parseFloat(val) > 0, {
+          message: language === "ar" ? "يجب أن يكون المبلغ رقماً موجباً" : "Amount must be a positive number",
+        }),
+      type: z.enum(["income", "expense"]),
+      categoryId: z.string().min(1, language === "ar" ? "برجاء اختيار الفئة" : "Please select a category"),
+      note: z.string().max(100, language === "ar" ? "الملاحظة طويلة جداً" : "Note is too long").optional(),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, language === "ar" ? "يجب أن يكون التاريخ بتنسيق YYYY-MM-DD" : "Date must be YYYY-MM-DD"),
+    });
+  }, [language]);
+
+  type TransactionFormValues = z.infer<typeof transactionFormSchema>;
 
   const {
     control,
@@ -44,6 +52,7 @@ export default function AddTransactionModal() {
     setValue,
     watch,
     formState: { errors },
+    reset,
   } = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionFormSchema),
     defaultValues: {
@@ -71,15 +80,17 @@ export default function AddTransactionModal() {
     if (isEditing && id) {
       const editingTx = transactions.find((t) => t.id === id);
       if (editingTx) {
-        setValue("title", editingTx.title);
-        setValue("amount", editingTx.amount.toString());
-        setValue("type", editingTx.type);
-        setValue("categoryId", editingTx.categoryId);
-        setValue("note", editingTx.note || "");
-        setValue("date", editingTx.date);
+        reset({
+          title: editingTx.title,
+          amount: editingTx.amount.toString(),
+          type: editingTx.type,
+          categoryId: editingTx.categoryId,
+          note: editingTx.note || "",
+          date: editingTx.date,
+        });
       }
     }
-  }, [isEditing, id, transactions]);
+  }, [isEditing, id, transactions, reset]);
 
   // Filter categories by selected type (income/expense)
   const filteredCategories = categories.filter((c) => c.type === activeType);
@@ -121,7 +132,7 @@ export default function AddTransactionModal() {
     <ScreenContainer scrollable={true} edges={["top", "left", "right", "bottom"]}>
       {/* Custom Modal Navigation Header */}
       <Header
-        title={isEditing ? "Edit Transaction" : "Add Transaction"}
+        title={isEditing ? t("modals.transaction.editTitle") : t("modals.transaction.createTitle")}
         rightAction={
           <Pressable
             onPress={() => {
@@ -150,7 +161,7 @@ export default function AddTransactionModal() {
                 activeType === "expense" ? "text-danger" : "text-text-secondary"
               }`}
             >
-              Expense
+              {t("common.expenses")}
             </Text>
           </Pressable>
           
@@ -165,7 +176,7 @@ export default function AddTransactionModal() {
                 activeType === "income" ? "text-primary" : "text-text-secondary"
               }`}
             >
-              Income
+              {t("common.income")}
             </Text>
           </Pressable>
         </View>
@@ -176,7 +187,7 @@ export default function AddTransactionModal() {
           name="amount"
           render={({ field: { onChange, onBlur, value } }) => (
             <Input
-              label="Amount"
+              label={t("modals.transaction.amountLabel")}
               placeholder="0.00"
               keyboardType="numeric"
               onBlur={onBlur}
@@ -192,8 +203,8 @@ export default function AddTransactionModal() {
           name="title"
           render={({ field: { onChange, onBlur, value } }) => (
             <Input
-              label="Payee / Description"
-              placeholder="e.g. Starbucks, Client Salary"
+              label={t("modals.transaction.titleLabel")}
+              placeholder={t("modals.transaction.titlePlaceholder")}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -204,7 +215,7 @@ export default function AddTransactionModal() {
 
         {/* Reusable Grid Category Selector Component */}
         <Text className="text-text-secondary text-sm font-medium mb-3 pl-0.5">
-          Category
+          {t("modals.transaction.categoryLabel")}
         </Text>
         <CategorySelector
           categories={filteredCategories}
@@ -223,13 +234,13 @@ export default function AddTransactionModal() {
             name="date"
             render={({ field: { onChange, onBlur, value } }) => (
               <Input
-                label="Transaction Date"
+                label={t("modals.transaction.dateLabel")}
                 placeholder="YYYY-MM-DD"
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
                 error={errors.date?.message}
-                helperText="Date must match YYYY-MM-DD format"
+                helperText={language === "ar" ? "يجب أن يتطابق التاريخ مع تنسيق YYYY-MM-DD" : "Date must match YYYY-MM-DD format"}
               />
             )}
           />
@@ -240,8 +251,8 @@ export default function AddTransactionModal() {
           name="note"
           render={({ field: { onChange, onBlur, value } }) => (
             <Input
-              label="Memo / Notes (Optional)"
-              placeholder="e.g. Birthday dinner celebration"
+              label={t("modals.transaction.noteLabel")}
+              placeholder={t("modals.transaction.notePlaceholder")}
               onBlur={onBlur}
               onChangeText={onChange}
               value={value}
@@ -252,7 +263,7 @@ export default function AddTransactionModal() {
 
         {/* Save Button */}
         <Button
-          label={isEditing ? "Save Changes" : "Save Transaction"}
+          label={isEditing ? t("modals.transaction.submitEdit") : t("modals.transaction.submitCreate")}
           onPress={handleSubmit(onSubmit)}
           variant="primary"
           className="w-full mt-6 mb-8"

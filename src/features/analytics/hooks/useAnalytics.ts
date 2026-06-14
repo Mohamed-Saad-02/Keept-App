@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useTranslation } from "../../../lib/i18n";
+import { useSettingsStore } from "../../../store/settingsStore";
 import { useTransactionStore } from "../../../store/transactionStore";
 import {
   getTotalBalance,
@@ -18,6 +20,8 @@ import { DashboardSummary } from "../types";
 export const useAnalytics = () => {
   const transactions = useTransactionStore((state) => state.transactions);
   const categories = useTransactionStore((state) => state.categories);
+  const currency = useSettingsStore((state) => state.preferences.currency);
+  const { t, language } = useTranslation();
 
   return useMemo(() => {
     // 1. Calculate general balances
@@ -52,7 +56,7 @@ export const useAnalytics = () => {
     const spendingVelocity = getSpendingVelocity(transactions);
 
     // 7. Dynamic local rule-based insights feed
-    const insights = generateFinancialInsights(transactions, categories);
+    const insights = generateFinancialInsights(transactions, categories, currency, t);
 
     return {
       summary,
@@ -63,7 +67,7 @@ export const useAnalytics = () => {
       spendingVelocity,
       savingsRate,
     };
-  }, [transactions, categories]);
+  }, [transactions, categories, currency, language, t]);
 };
 
 export default useAnalytics;

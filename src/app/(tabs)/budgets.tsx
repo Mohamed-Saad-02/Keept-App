@@ -11,9 +11,11 @@ import { BudgetCard } from "../../features/budgets/components/BudgetCard";
 import { BudgetInsightsCard } from "../../features/budgets/components/BudgetInsightsCard";
 import { BudgetModal } from "../../features/budgets/components/BudgetModal";
 import { Budget } from "../../types";
+import { useTranslation } from "../../lib/i18n";
 
 export default function BudgetsScreen() {
   const { impact, selection } = useHaptics();
+  const { t, language } = useTranslation();
 
   // Active calendar cycle navigation
   const [activeDate, setActiveDate] = useState(new Date());
@@ -62,11 +64,15 @@ export default function BudgetsScreen() {
   };
 
   const getMonthName = (monthIdx: number) => {
-    const months = [
+    const monthsEn = [
       "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December"
     ];
-    return months[monthIdx];
+    const monthsAr = [
+      "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    ];
+    return language === "ar" ? monthsAr[monthIdx] : monthsEn[monthIdx];
   };
 
   const renderHeader = () => (
@@ -75,15 +81,15 @@ export default function BudgetsScreen() {
       <View className="flex-row items-center justify-between mb-5">
         <View>
           <Text className="text-text-secondary text-xs font-semibold uppercase tracking-wider">
-            Spending Limits
+            {t("settings.preferences")}
           </Text>
           <Text className="text-text-primary text-2xl font-black mt-0.5">
-            Budgets.
+            {t("budgets.title")}
           </Text>
         </View>
 
         <Button
-          label="New Budget"
+          label={t("budgets.newBudget")}
           onPress={handleOpenCreateModal}
           variant="primary"
           size="sm"
@@ -119,7 +125,7 @@ export default function BudgetsScreen() {
       {budgetInsights.length > 0 && (
         <View className="mb-4">
           <Text className="text-text-primary text-base font-bold mb-3.5">
-            Budget Insights
+            {t("budgets.budgetInsights")}
           </Text>
           {budgetInsights.map((insight, idx) => (
             <BudgetInsightsCard
@@ -134,7 +140,7 @@ export default function BudgetsScreen() {
       {/* Header List Title */}
       {budgets.length > 0 && (
         <Text className="text-text-primary text-base font-bold mb-4">
-          Category Budgets
+          {t("budgets.categoryBudgets")}
         </Text>
       )}
     </View>
@@ -155,12 +161,13 @@ export default function BudgetsScreen() {
         ListEmptyComponent={
           <View className="mt-8">
             <EmptyState
-              title="No Budgets Created"
-              description={`You have not established any spending limits for ${getMonthName(
-                activeMonth
-              )} ${activeYear} yet.`}
+              title={t("budgets.emptyState.title")}
+              description={t("budgets.emptyState.descriptionCycle", {
+                month: getMonthName(activeMonth),
+                year: activeYear,
+              })}
               icon={Wallet}
-              actionLabel="Create Monthly Budget"
+              actionLabel={t("budgets.emptyState.action")}
               onAction={handleOpenCreateModal}
             />
           </View>

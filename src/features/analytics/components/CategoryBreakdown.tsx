@@ -5,6 +5,7 @@ import { CategoryAnalytics } from "../types";
 import { formatCurrency } from "../../../utils/formatters";
 import { useSettingsStore } from "../../../store/settingsStore";
 import { Card } from "../../../components/ui/Card";
+import { useTranslation } from "../../../lib/i18n";
 
 export interface CategoryBreakdownProps {
   breakdown: CategoryAnalytics[];
@@ -16,12 +17,13 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
   limit = 4,
 }) => {
   const currency = useSettingsStore((state) => state.preferences.currency);
+  const { t } = useTranslation();
   const items = breakdown.slice(0, limit);
 
   if (items.length === 0) {
     return (
       <View className="py-4 items-center">
-        <Text className="text-text-secondary text-xs">No expense breakdown available</Text>
+        <Text className="text-text-secondary text-xs">{t("analytics.noBreakdown")}</Text>
       </View>
     );
   }
@@ -34,6 +36,12 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
       .join("");
     const IconComponent = (LucideIcons as any)[PascalName] || LucideIcons.HelpCircle;
     return <IconComponent size={14} color={color} />;
+  };
+
+  const getCategoryName = (item: CategoryAnalytics) => {
+    const key = `categories.${item.categoryId}`;
+    const trans = t(key);
+    return trans === key ? item.categoryName : trans;
   };
 
   return (
@@ -50,7 +58,7 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
                 {renderIcon(item.icon, item.color)}
               </View>
               <Text className="text-text-primary text-sm font-semibold flex-1" numberOfLines={1}>
-                {item.categoryName}
+                {getCategoryName(item)}
               </Text>
             </View>
 

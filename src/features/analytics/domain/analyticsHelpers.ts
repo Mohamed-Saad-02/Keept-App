@@ -1,15 +1,7 @@
 import { Transaction, Category } from "../../../types";
 import { DashboardSummary, CategoryAnalytics, MonthlyAnalytics, Insight } from "../types";
 
-// Helper to format currency values inside text statements
-const formatInsightAmount = (amount: number): string => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
+import { formatCurrency } from "../../../utils/formatters";
 
 // Helper to check if a transaction date falls in the current calendar month
 const isCurrentMonth = (dateStr: string, referenceDate: Date = new Date()): boolean => {
@@ -185,11 +177,10 @@ export const getAverageDailySpending = (
   return totalSpent / days;
 };
 
-export const getMostExpensiveDay = (transactions: Transaction[]): string => {
+export const getMostExpensiveDay = (transactions: Transaction[]): number | null => {
   const expenses = transactions.filter((t) => t.type === "expense");
-  if (expenses.length === 0) return "None";
+  if (expenses.length === 0) return null;
 
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const sumsByDay: Record<number, number> = {};
 
   expenses.forEach((tx) => {
@@ -207,7 +198,7 @@ export const getMostExpensiveDay = (transactions: Transaction[]): string => {
     }
   });
 
-  return maxSum > 0 ? dayNames[maxDay] : "None";
+  return maxSum > 0 ? maxDay : null;
 };
 
 export const getSpendingVelocity = (
@@ -240,7 +231,9 @@ export const getSpendingVelocity = (
 
 export const generateFinancialInsights = (
   transactions: Transaction[],
-  categories: Category[]
+  categories: Category[],
+  currency: string,
+  t: (key: string, replace?: Record<string, string | number>) => string
 ): Insight[] => {
   const insights: Insight[] = [];
   const curMonthIncome = getCurrentMonthIncome(transactions);
@@ -252,24 +245,24 @@ export const generateFinancialInsights = (
     if (rate > 40) {
       insights.push({
         id: "insight-savings-positive",
-        title: "Excellent Savings Habits",
-        message: `You saved ${Math.round(rate)}% of your income this month. Keep it up!`,
+        title: t("analytics.insights.savingsPositiveTitle"),
+        message: t("analytics.insights.savingsPositiveDesc", { percent: Math.round(rate) }),
         type: "positive",
         icon: "ShieldCheck",
       });
     } else if (rate < 10 && rate >= 0) {
       insights.push({
         id: "insight-savings-warning",
-        title: "Tight Savings Buffer",
-        message: `Your savings rate is at ${Math.round(rate)}% this month. Consider checking your discretionary expenses.`,
+        title: t("analytics.insights.savingsWarningTitle"),
+        message: t("analytics.insights.savingsWarningDesc", { percent: Math.round(rate) }),
         type: "warning",
         icon: "AlertTriangle",
       });
     } else if (rate < 0) {
       insights.push({
         id: "insight-savings-negative",
-        title: "Negative Cashflow",
-        message: "Warning: You spent more than you earned this month. Your net cashflow is negative.",
+        title: t("analytics.insights.savingsNegativeTitle"),
+        message: t("analytics.insights.savingsNegativeDesc"),
         type: "warning",
         icon: "TrendingDown",
       });
@@ -279,12 +272,17 @@ export const generateFinancialInsights = (
   // 2. High Category Cost Insight
   const topCat = getTopSpendingCategory(transactions, categories);
   if (topCat && topCat.percentage > 30) {
+    const catKey = `categories.${topCat.categoryId}`;
+    const localizedCatName = t(catKey);
+    const categoryName = localizedCatName === catKey ? topCat.categoryName : localizedCatName;
+
     insights.push({
       id: "insight-top-cat",
-      title: `High Spending in ${topCat.categoryName}`,
-      message: `${topCat.categoryName} represents ${Math.round(
-        topCat.percentage
-      )}% of your total expenses this month. Consider establishing a cap.`,
+      title: t("analytics.insights.topCatTitle", { category: categoryName }),
+      message: t("analytics.insights.topCatDesc", {
+        category: categoryName,
+        percent: Math.round(topCat.percentage),
+      }),
       type: "warning",
       icon: "PieChart",
     });
@@ -296,18 +294,16 @@ export const generateFinancialInsights = (
     if (velocity > 20) {
       insights.push({
         id: "insight-velocity-up",
-        title: "Speeding Up Expenses",
-        message: `Your weekly spending increased by ${Math.round(velocity)}% compared to the previous week.`,
+        title: t("analytics.insights.velocityUpTitle"),
+        message: t("analytics.insights.velocityUpDesc", { percent: Math.round(velocity) }),
         type: "warning",
         icon: "Zap",
       });
     } else {
       insights.push({
         id: "insight-velocity-down",
-        title: "Savings Efficiency",
-        message: `Excellent! Your weekly spending decreased by ${Math.round(
-          Math.abs(velocity)
-        )}% compared to the week before.`,
+        title: t("analytics.insights.velocityDownTitle"),
+        message: t("analytics.insights.velocityDownDesc", { percent: Math.round(Math.abs(velocity)) }),
         type: "positive",
         icon: "ZapOff",
       });
@@ -315,12 +311,22 @@ export const generateFinancialInsights = (
   }
 
   // 4. Most Expensive Day Peak
-  const expensiveDay = getMostExpensiveDay(transactions);
-  if (expensiveDay !== "None") {
+  const expensiveDayIndex = getMostExpensiveDay(transactions);
+  if (expensiveDayIndex !== null) {
+    const daysKeys = [
+      "common.days.sunday",
+      "common.days.monday",
+      "common.days.tuesday",
+      "common.days.wednesday",
+      "common.days.thursday",
+      "common.days.friday",
+      "common.days.saturday"
+    ];
+    const expensiveDayName = t(daysKeys[expensiveDayIndex]);
     insights.push({
       id: "insight-expensive-day",
-      title: "Weekly Spending Peak",
-      message: `${expensiveDay} is your highest spending day of the week. Planning ahead might help reduce peaks.`,
+      title: t("analytics.insights.expensiveDayTitle"),
+      message: t("analytics.insights.expensiveDayDesc", { day: expensiveDayName }),
       type: "neutral",
       icon: "Calendar",
     });
@@ -331,10 +337,11 @@ export const generateFinancialInsights = (
   if (largestExpense) {
     insights.push({
       id: "insight-largest-purchase",
-      title: "Major Purchase Logged",
-      message: `Your largest expense this month was ${formatInsightAmount(
-        largestExpense.amount
-      )} for "${largestExpense.title}".`,
+      title: t("analytics.insights.largestPurchaseTitle"),
+      message: t("analytics.insights.largestPurchaseDesc", {
+        amount: formatCurrency(largestExpense.amount, currency),
+        title: largestExpense.title,
+      }),
       type: "neutral",
       icon: "CreditCard",
     });

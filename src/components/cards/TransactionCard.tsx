@@ -8,6 +8,7 @@ import { Card } from "../ui/Card";
 import { formatCurrency, formatDate } from "../../utils/formatters";
 import { useSettingsStore } from "../../store/settingsStore";
 import { useHaptics } from "../../hooks/useHaptics";
+import { useTranslation } from "../../lib/i18n";
 
 export interface TransactionCardProps {
   transaction: Transaction;
@@ -24,6 +25,7 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
 }) => {
   const currency = useSettingsStore((state) => state.preferences.currency);
   const { impact } = useHaptics();
+  const { t } = useTranslation();
 
   // Dynamic Lucide icon lookup helper
   const renderIcon = () => {
@@ -46,11 +48,18 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
   const isExpense = transaction.type === "expense";
   const amountPrefix = isExpense ? "-" : "+";
 
+  const getCategoryName = () => {
+    if (!category) return t("common.uncategorized");
+    const key = `categories.${category.id}`;
+    const trans = t(key);
+    return trans === key ? category.name : trans;
+  };
+
   const renderRightActions = () => {
     if (!onDelete) return null;
     return (
       <Pressable
-        onPress={() => {
+         onPress={() => {
           impact("medium");
           onDelete();
         }}
@@ -84,7 +93,7 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
               {transaction.title}
             </Text>
             <Text className="text-text-secondary text-xs">
-              {category?.name || "Uncategorized"} • {formatDate(transaction.date)}
+              {getCategoryName()} • {formatDate(transaction.date)}
             </Text>
           </View>
         </View>
