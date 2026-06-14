@@ -12,7 +12,28 @@ export const MOCK_TRANSACTIONS = [
 ];
 
 export const MOCK_BUDGETS = [
-  { categoryId: "cat-food", amountLimit: 600, period: "monthly" as const },
-  { categoryId: "cat-transport", amountLimit: 200, period: "monthly" as const },
-  { categoryId: "cat-entertainment", amountLimit: 150, period: "monthly" as const },
+  {
+    categoryId: "cat-food",
+    amount: 600,
+    month: new Date().getMonth(),
+    year: new Date().getFullYear(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    categoryId: "cat-transport",
+    amount: 200,
+    month: new Date().getMonth(),
+    year: new Date().getFullYear(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    categoryId: "cat-entertainment",
+    amount: 150,
+    month: new Date().getMonth(),
+    year: new Date().getFullYear(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
 ];

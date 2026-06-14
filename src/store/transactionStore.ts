@@ -24,16 +24,16 @@ interface TransactionState {
   undoDelete: () => void;
   clearLastDeleted: () => void;
   
-  // Budgets
-  addBudget: (budget: Omit<Budget, "id" | "spentAmount">) => void;
-  updateBudgetLimit: (id: string, amountLimit: number) => void;
+  // Budgets CRUD
+  createBudget: (budget: Omit<Budget, "id" | "createdAt" | "updatedAt">) => void;
+  updateBudget: (id: string, updates: Partial<Omit<Budget, "id" | "createdAt" | "updatedAt">>) => void;
   deleteBudget: (id: string) => void;
+  getBudgetByCategory: (categoryId: string) => Budget | undefined;
   
   // Categories
   addCategory: (category: Omit<Category, "id">) => void;
   
   // Utilities
-  recalculateBudgets: () => void;
   resetAll: () => void;
 }
 
@@ -48,20 +48,6 @@ const DEFAULT_FILTERS: TransactionFilters = {
 export const useTransactionStore = create<TransactionState>()(
   persist(
     (set, get) => {
-      // Helper function to calculate spendings for a category
-      const calculateSpentAmount = (categoryId: string, txs: Transaction[]): number => {
-        return txs
-          .filter((t) => t.categoryId === categoryId && t.type === "expense")
-          .reduce((sum, t) => sum + t.amount, 0);
-      };
-
-      const syncBudgets = (txs: Transaction[], bgts: Budget[]): Budget[] => {
-        return bgts.map((b) => ({
-          ...b,
-          spentAmount: calculateSpentAmount(b.categoryId, txs),
-        }));
-      };
-
       return {
         transactions: [],
         budgets: [],
@@ -91,7 +77,6 @@ export const useTransactionStore = create<TransactionState>()(
             const nextTxs = [newTx, ...state.transactions];
             return {
               transactions: nextTxs,
-              budgets: syncBudgets(nextTxs, state.budgets),
             };
           });
         },
@@ -103,7 +88,6 @@ export const useTransactionStore = create<TransactionState>()(
             );
             return {
               transactions: nextTxs,
-              budgets: syncBudgets(nextTxs, state.budgets),
             };
           });
         },
@@ -117,7 +101,6 @@ export const useTransactionStore = create<TransactionState>()(
             return {
               lastDeletedTransaction: targetTx,
               transactions: nextTxs,
-              budgets: syncBudgets(nextTxs, state.budgets),
             };
           });
         },
@@ -130,7 +113,6 @@ export const useTransactionStore = create<TransactionState>()(
             const nextTxs = [targetTx, ...state.transactions];
             return {
               transactions: nextTxs,
-              budgets: syncBudgets(nextTxs, state.budgets),
               lastDeletedTransaction: null,
             };
           });
@@ -140,11 +122,12 @@ export const useTransactionStore = create<TransactionState>()(
           set({ lastDeletedTransaction: null });
         },
 
-        addBudget: (budget) => {
+        createBudget: (budget) => {
           const newBudget: Budget = {
             ...budget,
             id: `bgt-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-            spentAmount: calculateSpentAmount(budget.categoryId, get().transactions),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
           };
           
           set((state) => ({
@@ -152,10 +135,16 @@ export const useTransactionStore = create<TransactionState>()(
           }));
         },
 
-        updateBudgetLimit: (id, amountLimit) => {
+        updateBudget: (id, updates) => {
           set((state) => ({
             budgets: state.budgets.map((b) =>
-              b.id === id ? { ...b, amountLimit } : b
+              b.id === id
+                ? {
+                    ...b,
+                    ...updates,
+                    updatedAt: new Date().toISOString(),
+                  }
+                : b
             ),
           }));
         },
@@ -164,6 +153,15 @@ export const useTransactionStore = create<TransactionState>()(
           set((state) => ({
             budgets: state.budgets.filter((b) => b.id !== id),
           }));
+        },
+
+        getBudgetByCategory: (categoryId) => {
+          const now = new Date();
+          const currentMonth = now.getMonth();
+          const currentYear = now.getFullYear();
+          return get().budgets.find(
+            (b) => b.categoryId === categoryId && b.month === currentMonth && b.year === currentYear
+          );
         },
 
         addCategory: (category) => {
@@ -176,11 +174,7 @@ export const useTransactionStore = create<TransactionState>()(
           }));
         },
 
-        recalculateBudgets: () => {
-          set((state) => ({
-            budgets: syncBudgets(state.transactions, state.budgets),
-          }));
-        },
+
 
         resetAll: () => {
           set({

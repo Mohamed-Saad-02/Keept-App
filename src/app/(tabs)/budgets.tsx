@@ -1,92 +1,141 @@
-import React, { useState, useMemo } from "react";
-import { View, Text, FlatList, ScrollView, Pressable } from "react-native";
-import { Plus, Wallet, Trash2 } from "lucide-react-native";
-import { useTransactionStore } from "../../store/transactionStore";
+import React, { useState } from "react";
+import { View, Text, FlatList, Pressable, RefreshControl } from "react-native";
+import { Plus, Wallet, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { ScreenContainer } from "../../components/ui/ScreenContainer";
-import { BudgetCard } from "../../components/cards/BudgetCard";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Button } from "../../components/ui/Button";
-import { Modal } from "../../components/ui/Modal";
-import { Input } from "../../components/ui/Input";
 import { useHaptics } from "../../hooks/useHaptics";
-import { Category, BudgetPeriod } from "../../types";
+import { useBudgets } from "../../features/budgets/hooks/useBudgets";
+import { BudgetOverview } from "../../features/budgets/components/BudgetOverview";
+import { BudgetCard } from "../../features/budgets/components/BudgetCard";
+import { BudgetInsightsCard } from "../../features/budgets/components/BudgetInsightsCard";
+import { BudgetModal } from "../../features/budgets/components/BudgetModal";
+import { Budget } from "../../types";
 
 export default function BudgetsScreen() {
-  const { budgets, categories, addBudget, deleteBudget } = useTransactionStore();
-  const { impact, notification, selection } = useHaptics();
+  const { impact, selection } = useHaptics();
 
-  // Create Form State
+  // Active calendar cycle navigation
+  const [activeDate, setActiveDate] = useState(new Date());
+  const activeMonth = activeDate.getMonth();
+  const activeYear = activeDate.getFullYear();
+
+  // Modal control states
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedCatId, setSelectedCatId] = useState<string>("");
-  const [limitAmount, setLimitAmount] = useState<string>("");
-  const [period, setPeriod] = useState<BudgetPeriod>("monthly");
-  const [error, setError] = useState<string>("");
+  const [selectedBudget, setSelectedBudget] = useState<Budget | undefined>(undefined);
+  const [refreshing, setRefreshing] = useState(false);
 
-  const handleOpenModal = () => {
-    // Select first expense category by default
-    const expenseCats = categories.filter((c) => c.type === "expense");
-    if (expenseCats.length > 0) {
-      setSelectedCatId(expenseCats[0].id);
-    }
-    setLimitAmount("");
-    setPeriod("monthly");
-    setError("");
+  // Retrieve calculated budget progress, summary, and insights reactively
+  const { budgets, budgetSummary, budgetInsights } = useBudgets(
+    activeMonth,
+    activeYear
+  );
+
+  const handlePrevMonth = () => {
+    selection();
+    setActiveDate(new Date(activeYear, activeMonth - 1, 1));
+  };
+
+  const handleNextMonth = () => {
+    selection();
+    setActiveDate(new Date(activeYear, activeMonth + 1, 1));
+  };
+
+  const handleOpenCreateModal = () => {
+    setSelectedBudget(undefined);
     setIsModalOpen(true);
-    impact();
+    impact("light");
   };
 
-  const handleCreateBudget = () => {
-    const amountNum = parseFloat(limitAmount);
-    
-    if (isNaN(amountNum) || amountNum <= 0) {
-      setError("Please enter a valid amount greater than 0");
-      notification("warning"); // Haptic warning
-      return;
-    }
-
-    // Check if budget for category already exists
-    const exists = budgets.some((b) => b.categoryId === selectedCatId && b.period === period);
-    if (exists) {
-      setError("A budget already exists for this category and period");
-      notification("warning");
-      return;
-    }
-
-    // Success
-    addBudget({
-      categoryId: selectedCatId,
-      amountLimit: amountNum,
-      period,
-    });
-    
-    setIsModalOpen(false);
-    notification("success"); // Haptic success
+  const handleOpenEditModal = (budget: Budget) => {
+    setSelectedBudget(budget);
+    setIsModalOpen(true);
+    impact("light");
   };
 
-  // Filter categories available to create budgets for (typically expenses)
-  const expenseCategories = useMemo(() => {
-    return categories.filter((c) => c.type === "expense");
-  }, [categories]);
+  const handleRefresh = () => {
+    setRefreshing(true);
+    selection();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 800);
+  };
 
-  const renderBudgetHeader = () => (
-    <View className="mb-6 flex-row items-center justify-between">
-      <View>
-        <Text className="text-text-secondary text-xs font-semibold uppercase tracking-wider">
-          Limits
-        </Text>
-        <Text className="text-text-primary text-2xl font-black mt-0.5">
-          Budgets.
-        </Text>
-      </View>
-      
-      {budgets.length > 0 && (
+  const getMonthName = (monthIdx: number) => {
+    const months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    return months[monthIdx];
+  };
+
+  const renderHeader = () => (
+    <View className="mb-4">
+      {/* Title & Add CTA */}
+      <View className="flex-row items-center justify-between mb-5">
+        <View>
+          <Text className="text-text-secondary text-xs font-semibold uppercase tracking-wider">
+            Spending Limits
+          </Text>
+          <Text className="text-text-primary text-2xl font-black mt-0.5">
+            Budgets.
+          </Text>
+        </View>
+
         <Button
           label="New Budget"
-          onPress={handleOpenModal}
+          onPress={handleOpenCreateModal}
           variant="primary"
           size="sm"
-          leftIcon={<Plus size={14} color="#09090B" className="mr-1.5" />}
+          leftIcon={<Plus size={14} color="#09090B" className="mr-1" />}
         />
+      </View>
+
+      {/* Cycle Month Selector */}
+      <View className="flex-row items-center justify-between bg-elevated border border-border p-2.5 rounded-md mb-6">
+        <Pressable
+          onPress={handlePrevMonth}
+          className="w-10 h-10 rounded-sm bg-surface items-center justify-center border border-border/20 active:opacity-75"
+        >
+          <ChevronLeft size={20} color="#F4F4F5" />
+        </Pressable>
+
+        <Text className="text-text-primary text-base font-extrabold">
+          {getMonthName(activeMonth)} {activeYear}
+        </Text>
+
+        <Pressable
+          onPress={handleNextMonth}
+          className="w-10 h-10 rounded-sm bg-surface items-center justify-center border border-border/20 active:opacity-75"
+        >
+          <ChevronRight size={20} color="#F4F4F5" />
+        </Pressable>
+      </View>
+
+      {/* Overview Analytics Dashboard */}
+      {budgets.length > 0 && <BudgetOverview summary={budgetSummary} />}
+
+      {/* Dynamic Pacing & Warning Insights Feed */}
+      {budgetInsights.length > 0 && (
+        <View className="mb-4">
+          <Text className="text-text-primary text-base font-bold mb-3.5">
+            Budget Insights
+          </Text>
+          {budgetInsights.map((insight, idx) => (
+            <BudgetInsightsCard
+              key={insight.id}
+              insight={insight}
+              index={idx}
+            />
+          ))}
+        </View>
+      )}
+
+      {/* Header List Title */}
+      {budgets.length > 0 && (
+        <Text className="text-text-primary text-base font-bold mb-4">
+          Category Budgets
+        </Text>
       )}
     </View>
   );
@@ -95,137 +144,47 @@ export default function BudgetsScreen() {
     <ScreenContainer scrollable={false} edges={["top", "left", "right"]}>
       <FlatList
         data={budgets}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => {
-          const category = categories.find((c) => c.id === item.categoryId);
-          return (
-            <View className="relative mb-1">
-              <BudgetCard budget={item} category={category} />
-              
-              {/* Overlay delete button on press or details */}
-              <Pressable
-                onPress={() => {
-                  impact();
-                  deleteBudget(item.id);
-                }}
-                className="absolute right-4 top-4 w-7 h-7 bg-danger/10 border border-danger/20 rounded-sm items-center justify-center active:bg-danger/20"
-                accessibilityLabel="Delete budget"
-              >
-                <Trash2 size={12} color="#F43F5E" />
-              </Pressable>
-            </View>
-          );
-        }}
-        ListHeaderComponent={renderBudgetHeader}
-        ListEmptyComponent={
-          <EmptyState
-            title="No Active Budgets"
-            description="Set monthly caps on specific categories (like Food or Shopping) to keep your finances in check."
-            icon={Wallet}
-            actionLabel="Create Spending Budget"
-            onAction={handleOpenModal}
+        keyExtractor={(item) => item.budget.id}
+        renderItem={({ item }) => (
+          <BudgetCard
+            progress={item}
+            onPress={() => handleOpenEditModal(item.budget)}
           />
+        )}
+        ListHeaderComponent={renderHeader}
+        ListEmptyComponent={
+          <View className="mt-8">
+            <EmptyState
+              title="No Budgets Created"
+              description={`You have not established any spending limits for ${getMonthName(
+                activeMonth
+              )} ${activeYear} yet.`}
+              icon={Wallet}
+              actionLabel="Create Monthly Budget"
+              onAction={handleOpenCreateModal}
+            />
+          </View>
         }
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: 40 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor="#8B5CF6"
+            colors={["#8B5CF6"]}
+          />
+        }
       />
 
-      {/* Create Budget Bottom Sheet */}
-      <Modal
+      {/* Create / Edit Budget Sheet Modal */}
+      <BudgetModal
         visible={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title="Set Spending Limit"
-      >
-        <ScrollView showsVerticalScrollIndicator={false} className="space-y-4">
-          
-          {/* Limit Amount input */}
-          <Input
-            label="Limit Amount"
-            placeholder="e.g. 500"
-            keyboardType="numeric"
-            value={limitAmount}
-            onChangeText={(txt) => {
-              setLimitAmount(txt);
-              if (error) setError("");
-            }}
-            error={error || undefined}
-          />
-
-          {/* Category selection */}
-          <Text className="text-text-secondary text-sm font-medium mb-2">
-            Select Category
-          </Text>
-          <View className="flex-row flex-wrap gap-2 mb-4">
-            {expenseCategories.map((cat) => {
-              const isSelected = selectedCatId === cat.id;
-              return (
-                <Pressable
-                  key={cat.id}
-                  onPress={() => {
-                    selection();
-                    setSelectedCatId(cat.id);
-                    if (error) setError("");
-                  }}
-                  style={{
-                    borderColor: isSelected ? cat.color : "#27272A",
-                    backgroundColor: isSelected ? `${cat.color}15` : "#18181B",
-                  }}
-                  className="px-3.5 py-2 rounded-md border flex-row items-center mb-1"
-                >
-                  <View
-                    style={{ backgroundColor: cat.color }}
-                    className="w-2.5 h-2.5 rounded-full mr-2"
-                  />
-                  <Text
-                    style={{ color: isSelected ? cat.color : "#A1A1AA" }}
-                    className="text-xs font-semibold"
-                  >
-                    {cat.name}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {/* Period Selection */}
-          <Text className="text-text-secondary text-sm font-medium mb-2">
-            Budget Cycle
-          </Text>
-          <View className="flex-row bg-elevated p-1 rounded-md border border-border mb-6">
-            {(["weekly", "monthly", "yearly"] as BudgetPeriod[]).map((p) => {
-              const isSelected = period === p;
-              return (
-                <Pressable
-                  key={p}
-                  onPress={() => {
-                    selection();
-                    setPeriod(p);
-                  }}
-                  className={`flex-1 py-2 rounded-sm items-center ${
-                    isSelected ? "bg-surface" : ""
-                  }`}
-                >
-                  <Text
-                    className={`text-xs capitalize font-semibold ${
-                      isSelected ? "text-primary" : "text-text-secondary"
-                    }`}
-                  >
-                    {p}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {/* Action CTA */}
-          <Button
-            label="Establish Budget"
-            onPress={handleCreateBudget}
-            variant="primary"
-            className="w-full mt-4"
-          />
-        </ScrollView>
-      </Modal>
+        budget={selectedBudget}
+        activeMonth={activeMonth}
+        activeYear={activeYear}
+      />
     </ScreenContainer>
   );
 }

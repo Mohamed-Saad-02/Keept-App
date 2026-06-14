@@ -27,7 +27,7 @@ import { MonthlyTrendChart } from "../../features/analytics/components/MonthlyTr
 import { InsightsCard } from "../../features/analytics/components/InsightsCard";
 
 export default function HomeDashboard() {
-  const { transactions, categories, addTransaction, addBudget, resetAll } =
+  const { transactions, categories, addTransaction, createBudget, resetAll } =
     useTransactionStore();
   const { preferences } = useSettingsStore();
   const { impact, selection } = useHaptics();
@@ -65,7 +65,7 @@ export default function HomeDashboard() {
 
     // Seed Budgets
     MOCK_BUDGETS.forEach((b) => {
-      addBudget(b);
+      createBudget(b);
     });
   };
 

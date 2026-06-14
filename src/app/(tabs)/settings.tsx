@@ -11,7 +11,7 @@ import { MOCK_TRANSACTIONS, MOCK_BUDGETS } from "../../utils/mockData";
 
 export default function SettingsScreen() {
   const { preferences, updatePreferences, setTheme, setCurrency, setHapticsEnabled } = useSettingsStore();
-  const { resetAll, addTransaction, addBudget } = useTransactionStore();
+  const { resetAll, addTransaction, createBudget } = useTransactionStore();
   const { impact, notification, selection } = useHaptics();
 
   // Currencies list
@@ -27,7 +27,7 @@ export default function SettingsScreen() {
     impact();
     resetAll();
     MOCK_TRANSACTIONS.forEach((tx) => addTransaction(tx));
-    MOCK_BUDGETS.forEach((b) => addBudget(b));
+    MOCK_BUDGETS.forEach((b) => createBudget(b));
     notification("success"); // Success
   };
 

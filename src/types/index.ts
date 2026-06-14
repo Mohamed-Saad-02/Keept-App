@@ -27,14 +27,14 @@ export interface TransactionFilters {
   endDate: string | null;
 }
 
-export type BudgetPeriod = "weekly" | "monthly" | "yearly";
-
 export interface Budget {
   id: string;
-  categoryId: string; // Link to Category (or "all" for global)
-  amountLimit: number;
-  spentAmount: number;
-  period: BudgetPeriod;
+  categoryId: string;
+  amount: number;
+  month: number; // 0-indexed (0 = January, 11 = December)
+  year: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type ThemePreference = "light" | "dark" | "system";
