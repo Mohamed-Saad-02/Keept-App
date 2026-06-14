@@ -1,3 +1,6 @@
+/* eslint-disable react-hooks/immutability */
+"use no memo";
+
 import React from "react";
 import { Pressable, View, GestureResponderEvent } from "react-native";
 import Animated, {

@@ -1,8 +1,16 @@
+/* eslint-disable react-hooks/immutability */
+"use no memo";
+
 import React from "react";
-import { Pressable, Text, ActivityIndicator, GestureResponderEvent } from "react-native";
+import {
+  ActivityIndicator,
+  GestureResponderEvent,
+  Pressable,
+  Text,
+} from "react-native";
 import Animated, {
-  useSharedValue,
   useAnimatedStyle,
+  useSharedValue,
   withSpring,
 } from "react-native-reanimated";
 import { useHaptics } from "../../hooks/useHaptics";
@@ -109,9 +117,7 @@ export const Button: React.FC<ButtonProps> = ({
         {label}
       </Text>
 
-      {!loading && rightIcon && (
-        <React.Fragment>{rightIcon}</React.Fragment>
-      )}
+      {!loading && rightIcon && <React.Fragment>{rightIcon}</React.Fragment>}
     </AnimatedPressable>
   );
 };

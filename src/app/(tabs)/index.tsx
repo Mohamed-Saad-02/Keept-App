@@ -1,42 +1,48 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, FlatList, Pressable } from "react-native";
-import { Wallet, TrendingUp, TrendingDown, RefreshCcw } from "lucide-react-native";
+import { router } from "expo-router";
+import {
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  RefreshCcw,
+  List,
+  BarChart3,
+  ArrowUpRight,
+  ArrowDownRight,
+  Percent,
+} from "lucide-react-native";
 import { useTransactionStore } from "../../store/transactionStore";
 import { useSettingsStore } from "../../store/settingsStore";
 import { ScreenContainer } from "../../components/ui/ScreenContainer";
 import { TransactionCard } from "../../components/cards/TransactionCard";
 import { EmptyState } from "../../components/ui/EmptyState";
-import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { formatCurrency } from "../../utils/formatters";
 import { useHaptics } from "../../hooks/useHaptics";
 import { MOCK_TRANSACTIONS, MOCK_BUDGETS } from "../../utils/mockData";
+import { useAnalytics } from "../../features/analytics/hooks/useAnalytics";
+import { CategoryBreakdown } from "../../features/analytics/components/CategoryBreakdown";
+import { MonthlyTrendChart } from "../../features/analytics/components/MonthlyTrendChart";
+import { InsightsCard } from "../../features/analytics/components/InsightsCard";
 
 export default function HomeDashboard() {
-  const { transactions, categories, budgets, addTransaction, addBudget, resetAll } = useTransactionStore();
+  const { transactions, categories, addTransaction, addBudget, resetAll } =
+    useTransactionStore();
   const { preferences } = useSettingsStore();
   const { impact, selection } = useHaptics();
   const [refreshing, setRefreshing] = useState(false);
 
-  // Memoized cashflow calculations
-  const totals = useMemo(() => {
-    let income = 0;
-    let expense = 0;
-    
-    transactions.forEach((tx) => {
-      if (tx.type === "income") {
-        income += tx.amount;
-      } else {
-        expense += tx.amount;
-      }
-    });
+  // Aggregate all metrics and insights using custom hook
+  const { summary, categoryBreakdown, monthlyTrend, insights } = useAnalytics();
 
-    return {
-      income,
-      expense,
-      balance: income - expense,
-    };
-  }, [transactions]);
+  // Dynamic greetings based on hours of day
+  const getGreeting = () => {
+    const hr = new Date().getHours();
+    if (hr < 12) return "Good morning";
+    if (hr < 18) return "Good afternoon";
+    return "Good evening";
+  };
 
   // Pull-to-refresh emulation
   const handleRefresh = () => {
@@ -51,7 +57,7 @@ export default function HomeDashboard() {
   const seedMockData = () => {
     impact();
     resetAll();
-    
+
     // Seed Transactions
     MOCK_TRANSACTIONS.forEach((tx) => {
       addTransaction(tx);
@@ -64,8 +70,82 @@ export default function HomeDashboard() {
   };
 
   const recentTransactions = useMemo(() => {
-    return transactions.slice(0, 5); // Display top 5 recent entries
+    return transactions.slice(0, 3); // Display top 3 recent entries on dashboard
   }, [transactions]);
+
+  const renderQuickActions = () => (
+    <View className="flex-row items-center justify-between mb-6 mt-2">
+      {/* Quick Add Expense */}
+      <Pressable
+        onPress={() => {
+          impact();
+          router.push({
+            pathname: "/add-transaction-modal" as any,
+            params: { type: "expense" },
+          });
+        }}
+        className="items-center flex-1"
+      >
+        <View className="w-12 h-12 rounded-full bg-danger/10 border border-danger/25 items-center justify-center mb-1.5 active:bg-danger/20">
+          <ArrowDownRight size={22} color="#F43F5E" />
+        </View>
+        <Text className="text-[10px] text-text-secondary font-semibold">
+          Expense
+        </Text>
+      </Pressable>
+
+      {/* Quick Add Income */}
+      <Pressable
+        onPress={() => {
+          impact();
+          router.push({
+            pathname: "/add-transaction-modal" as any,
+            params: { type: "income" },
+          });
+        }}
+        className="items-center flex-1"
+      >
+        <View className="w-12 h-12 rounded-full bg-primary/10 border border-primary/25 items-center justify-center mb-1.5 active:bg-primary/20">
+          <ArrowUpRight size={22} color="#10B981" />
+        </View>
+        <Text className="text-[10px] text-text-secondary font-semibold">
+          Income
+        </Text>
+      </Pressable>
+
+      {/* View History */}
+      <Pressable
+        onPress={() => {
+          impact();
+          router.push("/transactions" as any);
+        }}
+        className="items-center flex-1"
+      >
+        <View className="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/25 items-center justify-center mb-1.5 active:bg-blue-500/20">
+          <List size={22} color="#3B82F6" />
+        </View>
+        <Text className="text-[10px] text-text-secondary font-semibold">
+          History
+        </Text>
+      </Pressable>
+
+      {/* View Stats Tab */}
+      <Pressable
+        onPress={() => {
+          impact();
+          router.push("/analytics" as any);
+        }}
+        className="items-center flex-1"
+      >
+        <View className="w-12 h-12 rounded-full bg-violet-500/10 border border-violet-500/25 items-center justify-center mb-1.5 active:bg-violet-500/20">
+          <BarChart3 size={22} color="#8B5CF6" />
+        </View>
+        <Text className="text-[10px] text-text-secondary font-semibold">
+          Analytics
+        </Text>
+      </Pressable>
+    </View>
+  );
 
   const renderDashboardHeader = () => (
     <View className="mb-6">
@@ -73,13 +153,13 @@ export default function HomeDashboard() {
       <View className="flex-row items-center justify-between mb-5">
         <View>
           <Text className="text-text-secondary text-xs font-semibold uppercase tracking-wider">
-            Overview
+            {getGreeting()}
           </Text>
           <Text className="text-text-primary text-2xl font-black mt-0.5">
             Vault.
           </Text>
         </View>
-        
+
         {transactions.length > 0 && (
           <Pressable
             onPress={seedMockData}
@@ -93,63 +173,122 @@ export default function HomeDashboard() {
         )}
       </View>
 
-      {/* Main Net-Worth Display */}
-      <Card variant="elevated" className="p-5 bg-surface border-border-light relative overflow-hidden mb-4">
-        {/* Glow tint backdrop */}
+      {/* Financial Overview Summary Card Layout */}
+      {/* Card 1: Total Balance / Net Worth */}
+      <Card
+        variant="elevated"
+        className="p-5 bg-surface border-border-light relative overflow-hidden mb-3"
+      >
         <View className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-primary/10 blur-xl" />
-        
         <View className="flex-row items-center justify-between mb-1.5">
           <Text className="text-text-secondary text-xs font-medium">
-            Total Balance
+            Net Worth
           </Text>
           <Wallet size={16} color="#10B981" />
         </View>
-
         <Text
           numberOfLines={1}
-          className="text-text-primary text-3xl font-black tracking-tight mb-5"
+          className="text-text-primary text-3xl font-black tracking-tight"
         >
-          {formatCurrency(totals.balance, preferences.currency)}
+          {formatCurrency(summary.totalBalance, preferences.currency)}
         </Text>
+      </Card>
 
-        <View className="flex-row items-center justify-between border-t border-border pt-4">
-          {/* Income block */}
-          <View className="flex-1 border-r border-border pr-2">
-            <View className="flex-row items-center mb-1">
-              <TrendingUp size={14} color="#10B981" />
-              <Text className="text-text-secondary text-xs ml-1 font-medium">
-                Income
-              </Text>
-            </View>
-            <Text
-              numberOfLines={1}
-              className="text-primary text-base font-bold"
-            >
-              {formatCurrency(totals.income, preferences.currency)}
+      {/* Card 2 & 3: Monthly Cashflow split */}
+      <View className="flex-row gap-3 mb-3">
+        <Card variant="default" className="flex-1 p-4">
+          <View className="flex-row items-center mb-1">
+            <TrendingUp size={14} color="#10B981" />
+            <Text className="text-text-secondary text-[10px] ml-1 font-semibold uppercase tracking-wider">
+              Income
             </Text>
           </View>
+          <Text numberOfLines={1} className="text-primary text-base font-bold">
+            {formatCurrency(summary.currentMonthIncome, preferences.currency)}
+          </Text>
+        </Card>
 
-          {/* Expense block */}
-          <View className="flex-1 pl-4">
-            <View className="flex-row items-center mb-1">
-              <TrendingDown size={14} color="#F43F5E" />
-              <Text className="text-text-secondary text-xs ml-1 font-medium">
-                Expenses
-              </Text>
-            </View>
-            <Text
-              numberOfLines={1}
-              className="text-danger text-base font-bold"
-            >
-              {formatCurrency(totals.expense, preferences.currency)}
+        <Card variant="default" className="flex-1 p-4">
+          <View className="flex-row items-center mb-1">
+            <TrendingDown size={14} color="#F43F5E" />
+            <Text className="text-text-secondary text-[10px] ml-1 font-semibold uppercase tracking-wider">
+              Expenses
             </Text>
           </View>
+          <Text numberOfLines={1} className="text-danger text-base font-bold">
+            {formatCurrency(summary.currentMonthExpenses, preferences.currency)}
+          </Text>
+        </Card>
+      </View>
+
+      {/* Card 4: Savings Rate Card */}
+      <Card
+        variant="default"
+        className="p-4 mb-5 flex-row items-center justify-between"
+      >
+        <View className="flex-1 pr-4">
+          <View className="flex-row items-center mb-1">
+            <Percent size={13} color="#3B82F6" />
+            <Text className="text-text-secondary text-[10px] ml-1 font-semibold uppercase tracking-wider">
+              Savings Rate
+            </Text>
+          </View>
+          <Text className="text-text-secondary text-xs mt-1">
+            {summary.savingsRate > 0
+              ? `You saved ${Math.round(summary.savingsRate)}% of your earnings this month.`
+              : "No positive savings registered this cycle."}
+          </Text>
+        </View>
+        <View className="bg-blue-500/10 border border-blue-500/25 px-3 py-2 rounded-md">
+          <Text className="text-blue-500 text-base font-extrabold text-center">
+            {Math.max(Math.round(summary.savingsRate), 0)}%
+          </Text>
         </View>
       </Card>
 
-      <Text className="text-text-primary text-base font-bold mt-4 mb-2">
-        Recent Activity
-      </Text>
+      {/* Quick Action pads */}
+      {renderQuickActions()}
+
+      {/* Dynamic Rule-based Insights feed */}
+      {insights.length > 0 && (
+        <View className="mb-4">
+          <Text className="text-text-primary text-base font-bold mb-3">
+            Financial Insights
+          </Text>
+          {insights.slice(0, 3).map((ins, idx) => (
+            <InsightsCard key={ins.id} insight={ins} index={idx} />
+          ))}
+        </View>
+      )}
+
+      {/* Comparative Monthly trends double-bar chart */}
+      <MonthlyTrendChart trendData={monthlyTrend} />
+
+      {/* Category breakdown rows (max 3 items) */}
+      <View className="mb-4">
+        <Text className="text-text-primary text-base font-bold mb-3">
+          Top Categories
+        </Text>
+        <CategoryBreakdown breakdown={categoryBreakdown} limit={3} />
+      </View>
+
+      {/* Recent Activity title */}
+      <View className="flex-row items-center justify-between mt-4 mb-2">
+        <Text className="text-text-primary text-base font-bold">
+          Recent Activity
+        </Text>
+        {transactions.length > 0 && (
+          <Pressable
+            onPress={() => {
+              impact();
+              router.push("/transactions" as any);
+            }}
+            className="px-2 py-1 active:opacity-75"
+          >
+            <Text className="text-primary text-xs font-semibold">See All</Text>
+          </Pressable>
+        )}
+      </View>
     </View>
   );
 
@@ -160,7 +299,19 @@ export default function HomeDashboard() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
           const category = categories.find((c) => c.id === item.categoryId);
-          return <TransactionCard transaction={item} category={category} />;
+          return (
+            <TransactionCard
+              transaction={item}
+              category={category}
+              onPress={() => {
+                impact();
+                router.push({
+                  pathname: "/add-transaction-modal" as any,
+                  params: { id: item.id },
+                });
+              }}
+            />
+          );
         }}
         ListHeaderComponent={renderDashboardHeader}
         ListEmptyComponent={

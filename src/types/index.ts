@@ -16,6 +16,15 @@ export interface Transaction {
   categoryId: string;
   note?: string;
   date: string; // ISO date string (YYYY-MM-DD)
+  paymentMethod?: string; // e.g. "cash", "card", "bank_transfer"
+}
+
+export interface TransactionFilters {
+  searchQuery: string;
+  categoryId: string;
+  type: TransactionType | "all";
+  startDate: string | null;
+  endDate: string | null;
 }
 
 export type BudgetPeriod = "weekly" | "monthly" | "yearly";

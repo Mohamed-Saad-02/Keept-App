@@ -1,23 +1,29 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View, Text, Pressable } from "react-native";
+import Swipeable from "react-native-gesture-handler/Swipeable";
+import { Trash2 } from "lucide-react-native";
 import * as LucideIcons from "lucide-react-native";
 import { Transaction, Category } from "../../types";
 import { Card } from "../ui/Card";
 import { formatCurrency, formatDate } from "../../utils/formatters";
 import { useSettingsStore } from "../../store/settingsStore";
+import { useHaptics } from "../../hooks/useHaptics";
 
 export interface TransactionCardProps {
   transaction: Transaction;
   category?: Category;
   onPress?: () => void;
+  onDelete?: () => void; // Optional handler to enable Swipe-to-Delete
 }
 
 export const TransactionCard: React.FC<TransactionCardProps> = ({
   transaction,
   category,
   onPress,
+  onDelete,
 }) => {
   const currency = useSettingsStore((state) => state.preferences.currency);
+  const { impact } = useHaptics();
 
   // Dynamic Lucide icon lookup helper
   const renderIcon = () => {
@@ -40,7 +46,23 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
   const isExpense = transaction.type === "expense";
   const amountPrefix = isExpense ? "-" : "+";
 
-  return (
+  const renderRightActions = () => {
+    if (!onDelete) return null;
+    return (
+      <Pressable
+        onPress={() => {
+          impact("medium");
+          onDelete();
+        }}
+        style={{ height: "82%", alignSelf: "center" }}
+        className="bg-danger rounded-md px-5 justify-center items-center ml-2 mr-0.5"
+      >
+        <Trash2 size={20} color="#F4F4F5" />
+      </Pressable>
+    );
+  };
+
+  const cardContent = (
     <Card onPress={onPress} variant="default" className="mb-3 p-3.5">
       <View className="flex-row items-center justify-between">
         {/* Left Section: Icon & Info */}
@@ -89,5 +111,24 @@ export const TransactionCard: React.FC<TransactionCardProps> = ({
       </View>
     </Card>
   );
+
+  if (onDelete) {
+    return (
+      <Swipeable
+        renderRightActions={renderRightActions}
+        onSwipeableOpen={(direction) => {
+          if (direction === "right") {
+            impact("medium");
+            onDelete();
+          }
+        }}
+      >
+        {cardContent}
+      </Swipeable>
+    );
+  }
+
+  return cardContent;
 };
+
 export default TransactionCard;

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { Transaction, Budget, Category } from "../types";
+import { Transaction, Budget, Category, TransactionFilters } from "../types";
 import { mmkvStorage } from "../services/storage";
 import { DEFAULT_CATEGORIES } from "../constants/categories";
 
@@ -9,10 +9,20 @@ interface TransactionState {
   budgets: Budget[];
   categories: Category[];
   
-  // Transactions
+  // Filters
+  filters: TransactionFilters;
+  setFilters: (updates: Partial<TransactionFilters>) => void;
+  resetFilters: () => void;
+  
+  // Deletion Undo buffer
+  lastDeletedTransaction: Transaction | null;
+  
+  // Transactions CRUD
   addTransaction: (tx: Omit<Transaction, "id">) => void;
   updateTransaction: (id: string, updates: Partial<Transaction>) => void;
   deleteTransaction: (id: string) => void;
+  undoDelete: () => void;
+  clearLastDeleted: () => void;
   
   // Budgets
   addBudget: (budget: Omit<Budget, "id" | "spentAmount">) => void;
@@ -26,6 +36,14 @@ interface TransactionState {
   recalculateBudgets: () => void;
   resetAll: () => void;
 }
+
+const DEFAULT_FILTERS: TransactionFilters = {
+  searchQuery: "",
+  categoryId: "",
+  type: "all",
+  startDate: null,
+  endDate: null,
+};
 
 export const useTransactionStore = create<TransactionState>()(
   persist(
@@ -48,6 +66,20 @@ export const useTransactionStore = create<TransactionState>()(
         transactions: [],
         budgets: [],
         categories: DEFAULT_CATEGORIES,
+        
+        // Filters
+        filters: DEFAULT_FILTERS,
+        setFilters: (updates) =>
+          set((state) => ({
+            filters: { ...state.filters, ...updates },
+          })),
+        resetFilters: () =>
+          set({
+            filters: DEFAULT_FILTERS,
+          }),
+
+        // Undo buffers
+        lastDeletedTransaction: null,
 
         addTransaction: (tx) => {
           const newTx: Transaction = {
@@ -77,13 +109,35 @@ export const useTransactionStore = create<TransactionState>()(
         },
 
         deleteTransaction: (id) => {
+          const targetTx = get().transactions.find((t) => t.id === id);
+          if (!targetTx) return;
+
           set((state) => {
             const nextTxs = state.transactions.filter((t) => t.id !== id);
             return {
+              lastDeletedTransaction: targetTx,
               transactions: nextTxs,
               budgets: syncBudgets(nextTxs, state.budgets),
             };
           });
+        },
+
+        undoDelete: () => {
+          const targetTx = get().lastDeletedTransaction;
+          if (!targetTx) return;
+
+          set((state) => {
+            const nextTxs = [targetTx, ...state.transactions];
+            return {
+              transactions: nextTxs,
+              budgets: syncBudgets(nextTxs, state.budgets),
+              lastDeletedTransaction: null,
+            };
+          });
+        },
+
+        clearLastDeleted: () => {
+          set({ lastDeletedTransaction: null });
         },
 
         addBudget: (budget) => {
@@ -133,6 +187,8 @@ export const useTransactionStore = create<TransactionState>()(
             transactions: [],
             budgets: [],
             categories: DEFAULT_CATEGORIES,
+            filters: DEFAULT_FILTERS,
+            lastDeletedTransaction: null,
           });
         },
       };
@@ -140,6 +196,12 @@ export const useTransactionStore = create<TransactionState>()(
     {
       name: "transactions-storage",
       storage: createJSONStorage(() => mmkvStorage),
+      // Senior choice: serialize and persist only data models, excluding UI state filters & buffers
+      partialize: (state) => ({
+        transactions: state.transactions,
+        budgets: state.budgets,
+        categories: state.categories,
+      }),
     }
   )
 );

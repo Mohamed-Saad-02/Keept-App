@@ -1,3 +1,6 @@
+/* eslint-disable react-hooks/immutability */
+"use no memo";
+
 import React, { useEffect } from "react";
 import {
   Modal as RNModal,

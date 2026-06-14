@@ -2,13 +2,13 @@ import { Category } from "../types";
 
 export const DEFAULT_CATEGORIES: Category[] = [
   // Expenses
-  { id: "cat-housing", name: "Housing", icon: "home", color: "#3B82F6", type: "expense" },
-  { id: "cat-food", name: "Groceries", icon: "shopping-bag", color: "#F59E0B", type: "expense" },
+  { id: "cat-food", name: "Food", icon: "utensils", color: "#F59E0B", type: "expense" },
   { id: "cat-transport", name: "Transport", icon: "car", color: "#10B981", type: "expense" },
+  { id: "cat-shopping", name: "Shopping", icon: "credit-card", color: "#EC4899", type: "expense" },
+  { id: "cat-bills", name: "Bills", icon: "zap", color: "#06B6D4", type: "expense" },
   { id: "cat-entertainment", name: "Entertainment", icon: "film", color: "#8B5CF6", type: "expense" },
   { id: "cat-health", name: "Health", icon: "heart", color: "#EF4444", type: "expense" },
-  { id: "cat-utilities", name: "Utilities", icon: "zap", color: "#06B6D4", type: "expense" },
-  { id: "cat-shopping", name: "Shopping", icon: "credit-card", color: "#EC4899", type: "expense" },
+  { id: "cat-education", name: "Education", icon: "book-open", color: "#6366F1", type: "expense" },
   
   // Income
   { id: "cat-salary", name: "Salary", icon: "briefcase", color: "#10B981", type: "income" },

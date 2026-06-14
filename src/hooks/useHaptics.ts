@@ -2,7 +2,9 @@ import * as Haptics from "expo-haptics";
 import { useSettingsStore } from "../store/settingsStore";
 
 export const useHaptics = () => {
-  const hapticsEnabled = useSettingsStore((state) => state.preferences.hapticsEnabled);
+  const hapticsEnabled = useSettingsStore(
+    (state) => state.preferences.hapticsEnabled,
+  );
 
   const impact = (style: "light" | "medium" | "heavy" = "light") => {
     if (!hapticsEnabled) return;
@@ -10,8 +12,8 @@ export const useHaptics = () => {
       style === "medium"
         ? Haptics.ImpactFeedbackStyle.Medium
         : style === "heavy"
-        ? Haptics.ImpactFeedbackStyle.Heavy
-        : Haptics.ImpactFeedbackStyle.Light;
+          ? Haptics.ImpactFeedbackStyle.Heavy
+          : Haptics.ImpactFeedbackStyle.Light;
     Haptics.impactAsync(feedbackStyle).catch(() => {});
   };
 
@@ -21,8 +23,8 @@ export const useHaptics = () => {
       type === "warning"
         ? Haptics.NotificationFeedbackType.Warning
         : type === "error"
-        ? Haptics.NotificationFeedbackType.Error
-        : Haptics.NotificationFeedbackType.Success;
+          ? Haptics.NotificationFeedbackType.Error
+          : Haptics.NotificationFeedbackType.Success;
     Haptics.notificationAsync(feedbackType).catch(() => {});
   };
 
