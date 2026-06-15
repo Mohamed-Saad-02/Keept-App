@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, Dimensions, DimensionValue } from "react-native";
+import { DimensionValue, Text, View } from "react-native";
 import { Card } from "../ui/Card";
 
 export interface MiniChartProps {
@@ -13,14 +13,14 @@ export interface MiniChartProps {
 export const MiniChart: React.FC<MiniChartProps> = ({
   data,
   labels,
-  height = 140,
+  height = 110,
   color = "#10B981", // Emerald default
   title,
 }) => {
   const maxVal = Math.max(...data, 1);
 
   return (
-    <Card variant="default" className="p-4 mb-4">
+    <Card variant="default" className="p-4 mb-4 gap-8">
       {title && (
         <Text className="text-text-secondary text-xs font-semibold uppercase tracking-wider mb-4">
           {title}
@@ -39,14 +39,13 @@ export const MiniChart: React.FC<MiniChartProps> = ({
           const displayHeight: DimensionValue = `${Math.max(barHeightPercent, 4)}%`;
 
           return (
-            <View
-              key={index}
-              className="items-center flex-1 mx-1.5"
-            >
+            <View key={index} className="items-center flex-1 mx-1.5">
               {/* Tooltip value on top (only shown for non-zero values) */}
               {val > 0 && (
                 <Text className="text-[10px] text-text-secondary font-bold mb-1">
-                  {val >= 1000 ? `${(val / 1000).toFixed(1)}k` : Math.round(val)}
+                  {val >= 1000
+                    ? `${(val / 1000).toFixed(1)}k`
+                    : Math.round(val)}
                 </Text>
               )}
 

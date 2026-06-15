@@ -1,5 +1,3 @@
-import { Transaction } from "../../../types";
-
 export interface DashboardSummary {
   totalBalance: number;
   totalIncome: number;

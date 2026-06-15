@@ -42,7 +42,7 @@ export const ar = {
       evening: "مساء الخير",
     },
     title: "نظرة عامة",
-    netWorth: "إجمالي الثروة",
+    netWorth: "الرصيد",
     savingsRate: "معدل الادخار",
     savedPercentage: "لقد قمت بادخار {percent}٪ من أرباحك هذا الشهر.",
     noSavings: "لم يتم تسجيل أي ادخار إيجابي في هذه الدورة.",
@@ -57,7 +57,8 @@ export const ar = {
     },
     emptyState: {
       title: "لا توجد معاملات بعد",
-      description: "ابدأ في إدارة ميزانيتك بفعالية من خلال إضافة دخلك أو مصروفاتك.",
+      description:
+        "ابدأ في إدارة ميزانيتك بفعالية من خلال إضافة دخلك أو مصروفاتك.",
       action: "تسجيل أول معاملة",
     },
   },
@@ -74,26 +75,34 @@ export const ar = {
     breakdownTitle: "تفاصيل الفئات",
     emptyState: {
       title: "لا توجد بيانات للتحليل",
-      description: "قم بتسجيل المصروفات أو الدخل لإنشاء مخططات توزيع التدفقات النقدية.",
+      description:
+        "قم بتسجيل المصروفات أو الدخل لإنشاء مخططات توزيع التدفقات النقدية.",
     },
     noBreakdown: "لا تتوفر تفاصيل للمصروفات",
     insights: {
       savingsPositiveTitle: "عادت ادخار ممتازة",
-      savingsPositiveDesc: "لقد وفرت {percent}٪ من دخلك هذا الشهر. استمر في ذلك!",
+      savingsPositiveDesc:
+        "لقد وفرت {percent}٪ من دخلك هذا الشهر. استمر في ذلك!",
       savingsWarningTitle: "هامش ادخار ضيق",
-      savingsWarningDesc: "معدل ادخارك هو {percent}٪ هذا الشهر. فكر في مراجعة مصاريفك النثرية.",
+      savingsWarningDesc:
+        "معدل ادخارك هو {percent}٪ هذا الشهر. فكر في مراجعة مصاريفك النثرية.",
       savingsNegativeTitle: "تدفق نقدي سلبي",
-      savingsNegativeDesc: "تحذير: لقد أنفقت هذا الشهر أكثر مما كسبت. صافي التدفق النقدى لديك سلبي.",
+      savingsNegativeDesc:
+        "تحذير: لقد أنفقت هذا الشهر أكثر مما كسبت. صافي التدفق النقدى لديك سلبي.",
       topCatTitle: "إنفاق مرتفع في {category}",
-      topCatDesc: "يمثل إنفاق {category} نسبة {percent}٪ من إجمالي مصروفاتك هذا الشهر. فكر في وضع حد أقصى.",
+      topCatDesc:
+        "يمثل إنفاق {category} نسبة {percent}٪ من إجمالي مصروفاتك هذا الشهر. فكر في وضع حد أقصى.",
       velocityUpTitle: "تسارع المصاريف",
-      velocityUpDesc: "ارتفع إنفاقك الأسبوعي بنسبة {percent}٪ مقارنة بالأسبوع السابق.",
+      velocityUpDesc:
+        "ارتفع إنفاقك الأسبوعي بنسبة {percent}٪ مقارنة بالأسبوع السابق.",
       velocityDownTitle: "كفاءة الادخار",
-      velocityDownDesc: "ممتاز! انخفض إنفاقك الأسبوعي بنسبة {percent}٪ مقارنة بالأسبوع الذي قبله.",
+      velocityDownDesc:
+        "ممتاز! انخفض إنفاقك الأسبوعي بنسبة {percent}٪ مقارنة بالأسبوع الذي قبله.",
       expensiveDayTitle: "ذروة الإنفاق الأسبوعي",
-      expensiveDayDesc: "يوم {day} هو أعلى أيام الأسبوع إنفاقاً بالنسبة لك. قد يساعد التخطيط المسبق في تقليل هذه الذروة.",
+      expensiveDayDesc:
+        "يوم {day} هو أعلى أيام الأسبوع إنفاقاً بالنسبة لك. قد يساعد التخطيط المسبق في تقليل هذه الذروة.",
       largestPurchaseTitle: "تم تسجيل شراء كبير",
-      largestPurchaseDesc: "أكبر مصروف لك هذا الشهر كان {amount} لـ \"{title}\".",
+      largestPurchaseDesc: 'أكبر مصروف لك هذا الشهر كان {amount} لـ "{title}".',
     },
   },
   budgets: {
@@ -107,8 +116,10 @@ export const ar = {
     remainingCap: "المتبقي:",
     emptyState: {
       title: "لا توجد ميزانيات نشطة",
-      description: "حدد حداً أقصى شهرياً لفئات معينة (مثل الطعام أو التسوق) للتحكم في نفقاتك.",
-      descriptionCycle: "لم تقم بإنشاء أي ميزانية لشهر {month} {year} حتى الآن.",
+      description:
+        "حدد حداً أقصى شهرياً لفئات معينة (مثل الطعام أو التسوق) للتحكم في نفقاتك.",
+      descriptionCycle:
+        "لم تقم بإنشاء أي ميزانية لشهر {month} {year} حتى الآن.",
       action: "إنشاء ميزانية",
     },
     healthStatuses: {
@@ -119,7 +130,8 @@ export const ar = {
       caution: "مطلوب الحذر",
       cautionDesc: "فئات متعددة تقترب من حدودها. راجع أهدافك.",
       critical: "تجاوز حرج",
-      criticalDesc: "لقد تم تجاوز حدود ميزانيتك. استخدم التغذية التجريبية أو عدل الحدود.",
+      criticalDesc:
+        "لقد تم تجاوز حدود ميزانيتك. استخدم التغذية التجريبية أو عدل الحدود.",
     },
     statuses: {
       safe: "آمن",
@@ -129,15 +141,20 @@ export const ar = {
     },
     insights: {
       exceededTitle: "تجاوز {category}",
-      exceededDesc: "لقد تجاوزت ميزانية {category} البالغة {limit} بمقدار {over}. يرجى التفكير في إيقاف المشتريات غير الضرورية.",
+      exceededDesc:
+        "لقد تجاوزت ميزانية {category} البالغة {limit} بمقدار {over}. يرجى التفكير في إيقاف المشتريات غير الضرورية.",
       dangerTitle: "تنبيه ميزانية {category}",
-      dangerDesc: "حرج: لقد استهلكت {percent}٪ من ميزانية {category} البالغة {limit}. يتبقى {remaining} فقط.",
+      dangerDesc:
+        "حرج: لقد استهلكت {percent}٪ من ميزانية {category} البالغة {limit}. يتبقى {remaining} فقط.",
       warningTitle: "اقتراب حد {category}",
-      warningDesc: "تنبيه: لقد استهلكت {percent}٪ من الميزانية المحددة. يتبقى لديك {remaining}.",
+      warningDesc:
+        "تنبيه: لقد استهلكت {percent}٪ من الميزانية المحددة. يتبقى لديك {remaining}.",
       projectionTitle: "معدل إنفاق {category} مرتفع",
-      projectionDesc: "بالمعدل الحالي، ستتجاوز هذه الميزانية بمقدار {over} تقريباً بحلول نهاية الشهر.",
+      projectionDesc:
+        "بالمعدل الحالي، ستتجاوز هذه الميزانية بمقدار {over} تقريباً بحلول نهاية الشهر.",
       safeTitle: "إنفاق {category} مستقر",
-      safeDesc: "الإنفاق في فئة {category} تحت السيطرة تماماً مع متبقي {remaining} من ميزانيتك البالغة {limit}.",
+      safeDesc:
+        "الإنفاق في فئة {category} تحت السيطرة تماماً مع متبقي {remaining} من ميزانيتك البالغة {limit}.",
     },
   },
   settings: {

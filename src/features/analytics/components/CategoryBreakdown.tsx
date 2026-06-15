@@ -1,11 +1,11 @@
-import React from "react";
-import { View, Text } from "react-native";
 import * as LucideIcons from "lucide-react-native";
-import { CategoryAnalytics } from "../types";
-import { formatCurrency } from "../../../utils/formatters";
-import { useSettingsStore } from "../../../store/settingsStore";
+import React from "react";
+import { Text, View } from "react-native";
 import { Card } from "../../../components/ui/Card";
 import { useTranslation } from "../../../lib/i18n";
+import { useSettingsStore } from "../../../store/settingsStore";
+import { formatCurrency } from "../../../utils/formatters";
+import { CategoryAnalytics } from "../types";
 
 export interface CategoryBreakdownProps {
   breakdown: CategoryAnalytics[];
@@ -23,7 +23,9 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
   if (items.length === 0) {
     return (
       <View className="py-4 items-center">
-        <Text className="text-text-secondary text-xs">{t("analytics.noBreakdown")}</Text>
+        <Text className="text-text-secondary text-xs">
+          {t("analytics.noBreakdown")}
+        </Text>
       </View>
     );
   }
@@ -34,7 +36,8 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
       .split("-")
       .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
       .join("");
-    const IconComponent = (LucideIcons as any)[PascalName] || LucideIcons.HelpCircle;
+    const IconComponent =
+      (LucideIcons as any)[PascalName] || LucideIcons.HelpCircle;
     return <IconComponent size={14} color={color} />;
   };
 
@@ -45,9 +48,9 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
   };
 
   return (
-    <Card variant="default" className="p-4 space-y-4.5">
+    <Card variant="default" className="p-4 gap-3">
       {items.map((item) => (
-        <View key={item.categoryId} className="w-full mb-3.5 last:mb-0">
+        <View key={item.categoryId} className="w-full">
           <View className="flex-row items-center justify-between mb-2">
             {/* Left side: Icon & Title */}
             <View className="flex-row items-center flex-1 pr-3">
@@ -57,7 +60,10 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
               >
                 {renderIcon(item.icon, item.color)}
               </View>
-              <Text className="text-text-primary text-sm font-semibold flex-1" numberOfLines={1}>
+              <Text
+                className="text-text-primary text-sm font-semibold flex-1"
+                numberOfLines={1}
+              >
                 {getCategoryName(item)}
               </Text>
             </View>

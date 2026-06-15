@@ -1,13 +1,20 @@
-import React from "react";
 import { Tabs, router } from "expo-router";
+import {
+  BarChart3,
+  Home,
+  Plus,
+  Settings as SettingsIcon,
+  Wallet,
+} from "lucide-react-native";
 import { Platform, Pressable, View } from "react-native";
-import { Home, BarChart3, Plus, Wallet, Settings as SettingsIcon } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHaptics } from "../../hooks/useHaptics";
 import { useTranslation } from "../../lib/i18n";
 
 export default function TabLayout() {
   const { impact } = useHaptics();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -19,8 +26,8 @@ export default function TabLayout() {
           backgroundColor: "#18181B", // Zinc 900
           borderTopWidth: 1,
           borderTopColor: "#27272A", // Zinc 800
-          height: Platform.OS === "ios" ? 88 : 64,
-          paddingBottom: Platform.OS === "ios" ? 30 : 12,
+          height: (Platform.OS === "ios" ? 88 : 64) + insets.bottom,
+          paddingBottom: (Platform.OS === "ios" ? 30 : 12) + insets.bottom,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
@@ -43,7 +50,9 @@ export default function TabLayout() {
         name="analytics"
         options={{
           title: t("tabs.analytics"),
-          tabBarIcon: ({ color, size }) => <BarChart3 size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <BarChart3 size={size} color={color} />
+          ),
         }}
       />
 
@@ -56,7 +65,7 @@ export default function TabLayout() {
             <Pressable
               onPress={() => {
                 impact();
-                router.push("/add-transaction-modal" as any);
+                router.push("/add-transaction-modal");
               }}
               className="flex-1 items-center justify-center -mt-5"
             >
@@ -82,7 +91,9 @@ export default function TabLayout() {
         name="settings"
         options={{
           title: t("tabs.settings"),
-          tabBarIcon: ({ color, size }) => <SettingsIcon size={size} color={color} />,
+          tabBarIcon: ({ color, size }) => (
+            <SettingsIcon size={size} color={color} />
+          ),
         }}
       />
     </Tabs>

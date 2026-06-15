@@ -1,31 +1,32 @@
-import React, { useMemo, useState } from "react";
-import { View, Text, FlatList, Pressable } from "react-native";
 import { router } from "expo-router";
 import {
-  Wallet,
-  TrendingUp,
-  TrendingDown,
-  RefreshCcw,
-  List,
-  BarChart3,
-  ArrowUpRight,
   ArrowDownRight,
+  ArrowUpRight,
+  BarChart3,
+  List,
   Percent,
+  RefreshCcw,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
 } from "lucide-react-native";
-import { useTransactionStore } from "../../store/transactionStore";
-import { useSettingsStore } from "../../store/settingsStore";
-import { ScreenContainer } from "../../components/ui/ScreenContainer";
+import { useMemo, useState } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
 import { TransactionCard } from "../../components/cards/TransactionCard";
-import { EmptyState } from "../../components/ui/EmptyState";
 import { Card } from "../../components/ui/Card";
-import { formatCurrency } from "../../utils/formatters";
-import { useHaptics } from "../../hooks/useHaptics";
-import { MOCK_TRANSACTIONS, MOCK_BUDGETS } from "../../utils/mockData";
-import { useAnalytics } from "../../features/analytics/hooks/useAnalytics";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { ScreenContainer } from "../../components/ui/ScreenContainer";
 import { CategoryBreakdown } from "../../features/analytics/components/CategoryBreakdown";
-import { MonthlyTrendChart } from "../../features/analytics/components/MonthlyTrendChart";
 import { InsightsCard } from "../../features/analytics/components/InsightsCard";
+import { MonthlyTrendChart } from "../../features/analytics/components/MonthlyTrendChart";
+import { useAnalytics } from "../../features/analytics/hooks/useAnalytics";
+import { useHaptics } from "../../hooks/useHaptics";
+import { useSettingsStore } from "../../store/settingsStore";
+import { useTransactionStore } from "../../store/transactionStore";
+import { formatCurrency } from "../../utils/formatters";
+import { MOCK_BUDGETS, MOCK_TRANSACTIONS } from "../../utils/mockData";
 
+import { cn } from "@/utils/helper";
 import { useTranslation } from "../../lib/i18n";
 
 export default function HomeDashboard() {
@@ -83,18 +84,29 @@ export default function HomeDashboard() {
         onPress={() => {
           impact();
           router.push({
-            pathname: "/add-transaction-modal" as any,
+            pathname: "/add-transaction-modal",
             params: { type: "expense" },
           });
         }}
         className="items-center flex-1"
       >
-        <View className="w-12 h-12 rounded-full bg-danger/10 border border-danger/25 items-center justify-center mb-1.5 active:bg-danger/20">
-          <ArrowDownRight size={22} color="#F43F5E" />
-        </View>
-        <Text className="text-[10px] text-text-secondary font-semibold text-center">
-          {t("common.expenses")}
-        </Text>
+        {({ pressed }) => (
+          <>
+            <View
+              className={cn(
+                "w-12 h-12 rounded-full items-center justify-center mb-1.5",
+                pressed
+                  ? "bg-danger/20 border-danger/25"
+                  : "bg-danger/10 border-danger/25",
+              )}
+            >
+              <ArrowDownRight size={22} color="#F43F5E" />
+            </View>
+            <Text className="text-[10px] text-text-secondary font-semibold text-center">
+              {t("common.expenses")}
+            </Text>
+          </>
+        )}
       </Pressable>
 
       {/* Quick Add Income */}
@@ -102,50 +114,83 @@ export default function HomeDashboard() {
         onPress={() => {
           impact();
           router.push({
-            pathname: "/add-transaction-modal" as any,
+            pathname: "/add-transaction-modal",
             params: { type: "income" },
           });
         }}
         className="items-center flex-1"
       >
-        <View className="w-12 h-12 rounded-full bg-primary/10 border border-primary/25 items-center justify-center mb-1.5 active:bg-primary/20">
-          <ArrowUpRight size={22} color="#10B981" />
-        </View>
-        <Text className="text-[10px] text-text-secondary font-semibold text-center">
-          {t("common.income")}
-        </Text>
+        {({ pressed }) => (
+          <>
+            <View
+              className={cn(
+                "w-12 h-12 rounded-full items-center justify-center mb-1.5",
+                pressed
+                  ? "bg-primary/20 border-primary/25"
+                  : "bg-primary/10 border-primary/25",
+              )}
+            >
+              <ArrowUpRight size={22} color="#10B981" />
+            </View>
+            <Text className="text-[10px] text-text-secondary font-semibold text-center">
+              {t("common.income")}
+            </Text>
+          </>
+        )}
       </Pressable>
 
       {/* View History */}
       <Pressable
         onPress={() => {
           impact();
-          router.push("/transactions" as any);
+          router.push("/transactions");
         }}
         className="items-center flex-1"
       >
-        <View className="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/25 items-center justify-center mb-1.5 active:bg-blue-500/20">
-          <List size={22} color="#3B82F6" />
-        </View>
-        <Text className="text-[10px] text-text-secondary font-semibold text-center">
-          {t("dashboard.actions.history")}
-        </Text>
+        {({ pressed }) => (
+          <>
+            <View
+              className={cn(
+                "w-12 h-12 rounded-full items-center justify-center mb-1.5",
+                pressed
+                  ? "bg-blue-500/20 border-blue-500/25"
+                  : "bg-blue-500/10 border-blue-500/25",
+              )}
+            >
+              <List size={22} color="#3B82F6" />
+            </View>
+            <Text className="text-[10px] text-text-secondary font-semibold text-center">
+              {t("dashboard.actions.history")}
+            </Text>
+          </>
+        )}
       </Pressable>
 
       {/* View Stats Tab */}
       <Pressable
         onPress={() => {
           impact();
-          router.push("/analytics" as any);
+          router.push("/analytics");
         }}
         className="items-center flex-1"
       >
-        <View className="w-12 h-12 rounded-full bg-violet-500/10 border border-violet-500/25 items-center justify-center mb-1.5 active:bg-violet-500/20">
-          <BarChart3 size={22} color="#8B5CF6" />
-        </View>
-        <Text className="text-[10px] text-text-secondary font-semibold text-center">
-          {t("dashboard.actions.viewStats")}
-        </Text>
+        {({ pressed }) => (
+          <>
+            <View
+              className={cn(
+                "w-12 h-12 rounded-full items-center justify-center mb-1.5",
+                pressed
+                  ? "bg-violet-500/20 border-violet-500/25"
+                  : "bg-violet-500/10 border-violet-500/25",
+              )}
+            >
+              <BarChart3 size={22} color="#8B5CF6" />
+            </View>
+            <Text className="text-[10px] text-text-secondary font-semibold text-center">
+              {t("dashboard.actions.viewStats")}
+            </Text>
+          </>
+        )}
       </Pressable>
     </View>
   );
@@ -177,7 +222,7 @@ export default function HomeDashboard() {
       </View>
 
       {/* Financial Overview Summary Card Layout */}
-      {/* Card 1: Total Balance / Net Worth */}
+      {/* Card 1: Total Balance */}
       <Card
         variant="elevated"
         className="p-5 bg-surface border-border-light relative overflow-hidden mb-3"
@@ -238,7 +283,9 @@ export default function HomeDashboard() {
           </View>
           <Text className="text-text-secondary text-xs mt-1">
             {summary.savingsRate > 0
-              ? t("dashboard.savedPercentage", { percent: Math.round(summary.savingsRate) })
+              ? t("dashboard.savedPercentage", {
+                  percent: Math.round(summary.savingsRate),
+                })
               : t("dashboard.noSavings")}
           </Text>
         </View>
@@ -284,7 +331,7 @@ export default function HomeDashboard() {
           <Pressable
             onPress={() => {
               impact();
-              router.push("/transactions" as any);
+              router.push("/transactions");
             }}
             className="px-2 py-1 active:opacity-75"
           >
@@ -311,7 +358,7 @@ export default function HomeDashboard() {
               onPress={() => {
                 impact();
                 router.push({
-                  pathname: "/add-transaction-modal" as any,
+                  pathname: "/add-transaction-modal",
                   params: { id: item.id },
                 });
               }}

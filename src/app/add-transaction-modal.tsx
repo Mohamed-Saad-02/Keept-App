@@ -1,27 +1,31 @@
-import React, { useEffect } from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
-import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { router, useLocalSearchParams } from "expo-router";
 import { X } from "lucide-react-native";
-import { useTransactionStore } from "../store/transactionStore";
-import { ScreenContainer } from "../components/ui/ScreenContainer";
-import { Input } from "../components/ui/Input";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Pressable, Text, View } from "react-native";
+import { z } from "zod";
 import { Button } from "../components/ui/Button";
 import { Header } from "../components/ui/Header";
+import { Input } from "../components/ui/Input";
+import { ScreenContainer } from "../components/ui/ScreenContainer";
 import { CategorySelector } from "../features/transactions/components/CategorySelector";
 import { useHaptics } from "../hooks/useHaptics";
+import { useTransactionStore } from "../store/transactionStore";
 
 import { useTranslation } from "../lib/i18n";
 
 export default function AddTransactionModal() {
-  const { categories, transactions, addTransaction, updateTransaction } = useTransactionStore();
+  const { categories, transactions, addTransaction, updateTransaction } =
+    useTransactionStore();
   const { impact, notification, selection } = useHaptics();
   const { t, language } = useTranslation();
-  
+
   // Expo Router search parameters check if opening in Edit mode or Quick Action trigger
-  const { id, type } = useLocalSearchParams<{ id?: string; type?: "income" | "expense" }>();
+  const { id, type } = useLocalSearchParams<{
+    id?: string;
+    type?: "income" | "expense";
+  }>();
   const isEditing = !!id;
 
   // Dynamically memoized validation schema for language-aware error messages
@@ -35,12 +39,33 @@ export default function AddTransactionModal() {
         .string()
         .min(1, language === "ar" ? "المبلغ مطلوب" : "Amount is required")
         .refine((val) => !isNaN(parseFloat(val)) && parseFloat(val) > 0, {
-          message: language === "ar" ? "يجب أن يكون المبلغ رقماً موجباً" : "Amount must be a positive number",
+          message:
+            language === "ar"
+              ? "يجب أن يكون المبلغ رقماً موجباً"
+              : "Amount must be a positive number",
         }),
       type: z.enum(["income", "expense"]),
-      categoryId: z.string().min(1, language === "ar" ? "برجاء اختيار الفئة" : "Please select a category"),
-      note: z.string().max(100, language === "ar" ? "الملاحظة طويلة جداً" : "Note is too long").optional(),
-      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, language === "ar" ? "يجب أن يكون التاريخ بتنسيق YYYY-MM-DD" : "Date must be YYYY-MM-DD"),
+      categoryId: z
+        .string()
+        .min(
+          1,
+          language === "ar" ? "برجاء اختيار الفئة" : "Please select a category",
+        ),
+      note: z
+        .string()
+        .max(
+          100,
+          language === "ar" ? "الملاحظة طويلة جداً" : "Note is too long",
+        )
+        .optional(),
+      date: z
+        .string()
+        .regex(
+          /^\d{4}-\d{2}-\d{2}$/,
+          language === "ar"
+            ? "يجب أن يكون التاريخ بتنسيق YYYY-MM-DD"
+            : "Date must be YYYY-MM-DD",
+        ),
     });
   }, [language]);
 
@@ -129,10 +154,17 @@ export default function AddTransactionModal() {
   };
 
   return (
-    <ScreenContainer scrollable={true} edges={["top", "left", "right", "bottom"]}>
+    <ScreenContainer
+      scrollable={true}
+      edges={["top", "left", "right", "bottom"]}
+    >
       {/* Custom Modal Navigation Header */}
       <Header
-        title={isEditing ? t("modals.transaction.editTitle") : t("modals.transaction.createTitle")}
+        title={
+          isEditing
+            ? t("modals.transaction.editTitle")
+            : t("modals.transaction.createTitle")
+        }
         rightAction={
           <Pressable
             onPress={() => {
@@ -164,7 +196,7 @@ export default function AddTransactionModal() {
               {t("common.expenses")}
             </Text>
           </Pressable>
-          
+
           <Pressable
             onPress={() => handleTypeSelect("income")}
             className={`flex-1 py-2.5 rounded-sm items-center ${
@@ -240,7 +272,11 @@ export default function AddTransactionModal() {
                 onChangeText={onChange}
                 value={value}
                 error={errors.date?.message}
-                helperText={language === "ar" ? "يجب أن يتطابق التاريخ مع تنسيق YYYY-MM-DD" : "Date must match YYYY-MM-DD format"}
+                helperText={
+                  language === "ar"
+                    ? "يجب أن يتطابق التاريخ مع تنسيق YYYY-MM-DD"
+                    : "Date must match YYYY-MM-DD format"
+                }
               />
             )}
           />
@@ -263,7 +299,11 @@ export default function AddTransactionModal() {
 
         {/* Save Button */}
         <Button
-          label={isEditing ? t("modals.transaction.submitEdit") : t("modals.transaction.submitCreate")}
+          label={
+            isEditing
+              ? t("modals.transaction.submitEdit")
+              : t("modals.transaction.submitCreate")
+          }
           onPress={handleSubmit(onSubmit)}
           variant="primary"
           className="w-full mt-6 mb-8"

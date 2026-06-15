@@ -1,33 +1,43 @@
-import React, { useState, useMemo, useEffect, useCallback } from "react";
-import { View, Text, FlatList, Pressable, ScrollView, TextInput } from "react-native";
 import { router } from "expo-router";
-import { Search, SlidersHorizontal, ArrowLeft, RotateCcw, Calendar, Check, AlertCircle, X } from "lucide-react-native";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react-native";
+import { useEffect, useMemo, useState } from "react";
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import Animated, {
-  useSharedValue,
+  runOnJS,
   useAnimatedStyle,
+  useSharedValue,
   withSpring,
   withTiming,
-  runOnJS,
 } from "react-native-reanimated";
-import { useTransactionStore } from "../store/transactionStore";
-import { useSettingsStore } from "../store/settingsStore";
-import { ScreenContainer } from "../components/ui/ScreenContainer";
 import { TransactionCard } from "../components/cards/TransactionCard";
-import { EmptyState } from "../components/ui/EmptyState";
 import { Button } from "../components/ui/Button";
-import { Card } from "../components/ui/Card";
-import { Modal } from "../components/ui/Modal";
+import { EmptyState } from "../components/ui/EmptyState";
 import { Input } from "../components/ui/Input";
-import { useHaptics } from "../hooks/useHaptics";
-import { formatCurrency } from "../utils/formatters";
-import { useTranslation } from "../lib/i18n";
+import { Modal } from "../components/ui/Modal";
+import { ScreenContainer } from "../components/ui/ScreenContainer";
 import {
   filterTransactions,
-  groupTransactionsByDate,
   flattenGroupedTransactions,
   getHeaderIndices,
-  ListItem,
+  groupTransactionsByDate,
 } from "../features/transactions/domain/transactionHelpers";
+import { useHaptics } from "../hooks/useHaptics";
+import { useTranslation } from "../lib/i18n";
+import { useSettingsStore } from "../store/settingsStore";
+import { useTransactionStore } from "../store/transactionStore";
 
 export default function TransactionsScreen() {
   const {
@@ -96,7 +106,7 @@ export default function TransactionsScreen() {
     const grouped = groupTransactionsByDate(filtered);
     const flattened = flattenGroupedTransactions(grouped);
     const stickyIndices = getHeaderIndices(flattened);
-    
+
     return { list: flattened, stickyIndices };
   }, [transactions, filters, categories]);
 
@@ -228,11 +238,11 @@ export default function TransactionsScreen() {
         >
           <ArrowLeft size={24} color="#F4F4F5" />
         </Pressable>
-        
+
         <Text className="text-text-primary text-lg font-bold">
           {t("transactions.title")}
         </Text>
-        
+
         <Pressable
           onPress={() => {
             impact();
@@ -266,10 +276,7 @@ export default function TransactionsScreen() {
           className="flex-1 text-text-primary ml-2.5 text-sm font-normal"
         />
         {searchVal.length > 0 && (
-          <Pressable
-            onPress={() => setSearchVal("")}
-            className="p-1"
-          >
+          <Pressable onPress={() => setSearchVal("")} className="p-1">
             <X size={16} color="#71717A" />
           </Pressable>
         )}
@@ -355,8 +362,10 @@ export default function TransactionsScreen() {
               </View>
             );
           }
-          
-          const category = categories.find((c) => c.id === item.data.categoryId);
+
+          const category = categories.find(
+            (c) => c.id === item.data.categoryId,
+          );
           return (
             <TransactionCard
               transaction={item.data}
@@ -399,15 +408,19 @@ export default function TransactionsScreen() {
             numberOfLines={1}
             className="text-text-primary text-sm font-semibold ml-3 flex-1"
           >
-            {t("transactions.deletedToast", { title: lastDeletedTransaction?.title || "" })}
+            {t("transactions.deletedToast", {
+              title: lastDeletedTransaction?.title || "",
+            })}
           </Text>
         </View>
-        
+
         <Pressable
           onPress={handleUndoPress}
           className="bg-primary px-4 py-2 rounded-sm active:opacity-90"
         >
-          <Text className="text-background font-bold text-xs">{t("transactions.undo")}</Text>
+          <Text className="text-background font-bold text-xs">
+            {t("transactions.undo")}
+          </Text>
         </Pressable>
       </Animated.View>
 

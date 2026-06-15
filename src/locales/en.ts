@@ -42,7 +42,7 @@ export const en = {
       evening: "Good evening",
     },
     title: "Overview",
-    netWorth: "Net Worth",
+    netWorth: "Balance",
     savingsRate: "Savings Rate",
     savedPercentage: "You saved {percent}% of your earnings this month.",
     noSavings: "No positive savings registered this cycle.",
@@ -57,7 +57,8 @@ export const en = {
     },
     emptyState: {
       title: "No Transactions Yet",
-      description: "Start managing your budgets effectively by adding your incomes or expenses.",
+      description:
+        "Start managing your budgets effectively by adding your incomes or expenses.",
       action: "Log First Record",
     },
   },
@@ -74,26 +75,35 @@ export const en = {
     breakdownTitle: "Category Breakdown",
     emptyState: {
       title: "No Analytics Data",
-      description: "Log expenses or incomes to generate cashflow distribution charts.",
+      description:
+        "Log expenses or incomes to generate cashflow distribution charts.",
     },
     noBreakdown: "No expense breakdown available",
     insights: {
       savingsPositiveTitle: "Excellent Savings Habits",
-      savingsPositiveDesc: "You saved {percent}% of your income this month. Keep it up!",
+      savingsPositiveDesc:
+        "You saved {percent}% of your income this month. Keep it up!",
       savingsWarningTitle: "Tight Savings Buffer",
-      savingsWarningDesc: "Your savings rate is at {percent}% this month. Consider checking your discretionary expenses.",
+      savingsWarningDesc:
+        "Your savings rate is at {percent}% this month. Consider checking your discretionary expenses.",
       savingsNegativeTitle: "Negative Cashflow",
-      savingsNegativeDesc: "Warning: You spent more than you earned this month. Your net cashflow is negative.",
+      savingsNegativeDesc:
+        "Warning: You spent more than you earned this month. Your net cashflow is negative.",
       topCatTitle: "High Spending in {category}",
-      topCatDesc: "{category} represents {percent}% of your total expenses this month. Consider establishing a cap.",
+      topCatDesc:
+        "{category} represents {percent}% of your total expenses this month. Consider establishing a cap.",
       velocityUpTitle: "Speeding Up Expenses",
-      velocityUpDesc: "Your weekly spending increased by {percent}% compared to the previous week.",
+      velocityUpDesc:
+        "Your weekly spending increased by {percent}% compared to the previous week.",
       velocityDownTitle: "Savings Efficiency",
-      velocityDownDesc: "Excellent! Your weekly spending decreased by {percent}% compared to the week before.",
+      velocityDownDesc:
+        "Excellent! Your weekly spending decreased by {percent}% compared to the week before.",
       expensiveDayTitle: "Weekly Spending Peak",
-      expensiveDayDesc: "{day} is your highest spending day of the week. Planning ahead might help reduce peaks.",
+      expensiveDayDesc:
+        "{day} is your highest spending day of the week. Planning ahead might help reduce peaks.",
       largestPurchaseTitle: "Major Purchase Logged",
-      largestPurchaseDesc: "Your largest expense this month was {amount} for \"{title}\".",
+      largestPurchaseDesc:
+        'Your largest expense this month was {amount} for "{title}".',
     },
   },
   budgets: {
@@ -107,19 +117,24 @@ export const en = {
     remainingCap: "Remaining:",
     emptyState: {
       title: "No Active Budgets",
-      description: "Set monthly caps on specific categories (like Food or Shopping) to keep your finances in check.",
-      descriptionCycle: "You have not established any spending limits for {month} {year} yet.",
+      description:
+        "Set monthly caps on specific categories (like Food or Shopping) to keep your finances in check.",
+      descriptionCycle:
+        "You have not established any spending limits for {month} {year} yet.",
       action: "Create Spending Budget",
     },
     healthStatuses: {
       excellent: "Excellent",
-      excellentDesc: "Your spending is extremely disciplined and well within limits.",
+      excellentDesc:
+        "Your spending is extremely disciplined and well within limits.",
       healthy: "Healthy",
       healthyDesc: "Most of your categories are on track. Keep it up!",
       caution: "Caution Required",
-      cautionDesc: "Multiple categories are nearing their limits. Review your targets.",
+      cautionDesc:
+        "Multiple categories are nearing their limits. Review your targets.",
       critical: "Critical Overhead",
-      criticalDesc: "Your limits have been exceeded. Tap mock seeding or adjust caps.",
+      criticalDesc:
+        "Your limits have been exceeded. Tap mock seeding or adjust caps.",
     },
     statuses: {
       safe: "Safe",
@@ -129,15 +144,20 @@ export const en = {
     },
     insights: {
       exceededTitle: "{category} Exceeded",
-      exceededDesc: "You have exceeded your {limit} budget by {over}. Consider pausing non-essential purchases.",
+      exceededDesc:
+        "You have exceeded your {limit} budget by {over}. Consider pausing non-essential purchases.",
       dangerTitle: "{category} Budget Alert",
-      dangerDesc: "Critical: You have used {percent}% of your {limit} budget. Only {remaining} remains.",
+      dangerDesc:
+        "Critical: You have used {percent}% of your {limit} budget. Only {remaining} remains.",
       warningTitle: "{category} Limit Nearing",
-      warningDesc: "Caution: You have consumed {percent}% of your budget. You have {remaining} left.",
+      warningDesc:
+        "Caution: You have consumed {percent}% of your budget. You have {remaining} left.",
       projectionTitle: "{category} Pacing High",
-      projectionDesc: "At your current rate, you will exceed this budget by approximately {over} by month-end.",
+      projectionDesc:
+        "At your current rate, you will exceed this budget by approximately {over} by month-end.",
       safeTitle: "{category} Spending Stable",
-      safeDesc: "{category} spending is well under control with {remaining} of your {limit} budget left.",
+      safeDesc:
+        "{category} spending is well under control with {remaining} of your {limit} budget left.",
     },
   },
   settings: {
@@ -200,7 +220,8 @@ export const en = {
       submitEdit: "Update Limit",
       deleteConfirmTitle: "Delete Budget",
       deleteConfirmMsg: "Are you sure you want to delete this budget limit?",
-      duplicateError: "A budget already exists for this category in the selected month.",
+      duplicateError:
+        "A budget already exists for this category in the selected month.",
     },
   },
   categories: {
@@ -241,7 +262,8 @@ export const en = {
     },
     emptyState: {
       title: "No Matching Transactions",
-      description: "Adjust your search keywords or reset active filters to view records.",
+      description:
+        "Adjust your search keywords or reset active filters to view records.",
       action: "Reset Search Filters",
     },
   },

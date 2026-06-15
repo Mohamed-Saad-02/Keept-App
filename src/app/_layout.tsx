@@ -1,10 +1,9 @@
-import React from "react";
-import { Stack } from "expo-router";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { queryClient } from "../lib/queryClient";
+import { Stack } from "expo-router";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../../global.css";
+import { queryClient } from "../lib/queryClient";
 
 export default function RootLayout() {
   return (
@@ -19,7 +18,7 @@ export default function RootLayout() {
           >
             {/* Tab navigation containing main panels */}
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            
+
             {/* Native stack slide-up presentation for adding transactions */}
             <Stack.Screen
               name="add-transaction-modal"

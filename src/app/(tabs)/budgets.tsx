@@ -1,17 +1,17 @@
-import React, { useState } from "react";
-import { View, Text, FlatList, Pressable, RefreshControl } from "react-native";
-import { Plus, Wallet, ChevronLeft, ChevronRight } from "lucide-react-native";
-import { ScreenContainer } from "../../components/ui/ScreenContainer";
-import { EmptyState } from "../../components/ui/EmptyState";
+import { ChevronLeft, ChevronRight, Plus, Wallet } from "lucide-react-native";
+import { useState } from "react";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { Button } from "../../components/ui/Button";
-import { useHaptics } from "../../hooks/useHaptics";
-import { useBudgets } from "../../features/budgets/hooks/useBudgets";
-import { BudgetOverview } from "../../features/budgets/components/BudgetOverview";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { ScreenContainer } from "../../components/ui/ScreenContainer";
 import { BudgetCard } from "../../features/budgets/components/BudgetCard";
 import { BudgetInsightsCard } from "../../features/budgets/components/BudgetInsightsCard";
 import { BudgetModal } from "../../features/budgets/components/BudgetModal";
-import { Budget } from "../../types";
+import { BudgetOverview } from "../../features/budgets/components/BudgetOverview";
+import { useBudgets } from "../../features/budgets/hooks/useBudgets";
+import { useHaptics } from "../../hooks/useHaptics";
 import { useTranslation } from "../../lib/i18n";
+import { Budget } from "../../types";
 
 export default function BudgetsScreen() {
   const { impact, selection } = useHaptics();
@@ -24,13 +24,15 @@ export default function BudgetsScreen() {
 
   // Modal control states
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedBudget, setSelectedBudget] = useState<Budget | undefined>(undefined);
+  const [selectedBudget, setSelectedBudget] = useState<Budget | undefined>(
+    undefined,
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   // Retrieve calculated budget progress, summary, and insights reactively
   const { budgets, budgetSummary, budgetInsights } = useBudgets(
     activeMonth,
-    activeYear
+    activeYear,
   );
 
   const handlePrevMonth = () => {
@@ -65,12 +67,32 @@ export default function BudgetsScreen() {
 
   const getMonthName = (monthIdx: number) => {
     const monthsEn = [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
     ];
     const monthsAr = [
-      "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+      "يناير",
+      "فبراير",
+      "مارس",
+      "أبريل",
+      "مايو",
+      "يونيو",
+      "يوليو",
+      "أغسطس",
+      "سبتمبر",
+      "أكتوبر",
+      "نوفمبر",
+      "ديسمبر",
     ];
     return language === "ar" ? monthsAr[monthIdx] : monthsEn[monthIdx];
   };

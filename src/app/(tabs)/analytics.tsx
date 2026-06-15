@@ -1,15 +1,15 @@
-import React, { useState, useMemo } from "react";
-import { View, Text, Pressable } from "react-native";
-import { BarChart3, TrendingUp, DollarSign } from "lucide-react-native";
-import { useTransactionStore } from "../../store/transactionStore";
-import { useSettingsStore } from "../../store/settingsStore";
-import { ScreenContainer } from "../../components/ui/ScreenContainer";
+import { BarChart3, TrendingUp } from "lucide-react-native";
+import React, { useMemo, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import { MiniChart } from "../../components/charts/MiniChart";
-import { EmptyState } from "../../components/ui/EmptyState";
 import { Card } from "../../components/ui/Card";
-import { formatCurrency } from "../../utils/formatters";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { ScreenContainer } from "../../components/ui/ScreenContainer";
 import { useHaptics } from "../../hooks/useHaptics";
 import { useTranslation } from "../../lib/i18n";
+import { useSettingsStore } from "../../store/settingsStore";
+import { useTransactionStore } from "../../store/transactionStore";
+import { formatCurrency } from "../../utils/formatters";
 
 export default function AnalyticsScreen() {
   const { transactions, categories } = useTransactionStore();
@@ -78,7 +78,8 @@ export default function AnalyticsScreen() {
     return { items: breakdown, grandTotal };
   }, [transactions, categories, activeTab]);
 
-  const hasTransactions = transactions.filter((t) => t.type === activeTab).length > 0;
+  const hasTransactions =
+    transactions.filter((t) => t.type === activeTab).length > 0;
 
   return (
     <ScreenContainer scrollable={true} edges={["top", "left", "right"]}>
@@ -108,7 +109,7 @@ export default function AnalyticsScreen() {
             {t("common.expenses")}
           </Text>
         </Pressable>
-        
+
         <Pressable
           onPress={() => handleTabChange("income")}
           className={`flex-1 py-2.5 rounded-sm items-center ${
@@ -138,13 +139,21 @@ export default function AnalyticsScreen() {
           />
 
           {/* Grand Total display */}
-          <Card variant="outline" className="p-4 mb-6 flex-row items-center justify-between">
+          <Card
+            variant="outline"
+            className="p-4 mb-6 flex-row items-center justify-between"
+          >
             <View>
               <Text className="text-text-secondary text-xs font-medium">
-                {activeTab === "expense" ? t("analytics.totalSpent") : t("common.income")}
+                {activeTab === "expense"
+                  ? t("analytics.totalSpent")
+                  : t("common.income")}
               </Text>
               <Text className="text-text-primary text-xl font-bold mt-1">
-                {formatCurrency(categoryBreakdown.grandTotal, preferences.currency)}
+                {formatCurrency(
+                  categoryBreakdown.grandTotal,
+                  preferences.currency,
+                )}
               </Text>
             </View>
             <View
@@ -163,10 +172,13 @@ export default function AnalyticsScreen() {
           <Text className="text-text-primary text-base font-bold mb-3">
             {t("analytics.breakdownTitle")}
           </Text>
-          
+
           <View className="space-y-4 mb-8">
             {categoryBreakdown.items.map((item) => (
-              <View key={item.id} className="bg-surface border border-border p-3.5 rounded-md mb-3">
+              <View
+                key={item.id}
+                className="bg-surface border border-border p-3.5 rounded-md mb-3"
+              >
                 <View className="flex-row justify-between items-center mb-2">
                   <View className="flex-row items-center flex-1 pr-2">
                     {/* Circle color indicator */}
@@ -178,7 +190,7 @@ export default function AnalyticsScreen() {
                       {item.name}
                     </Text>
                   </View>
-                  
+
                   <View className="items-end">
                     <Text className="text-text-primary text-sm font-bold">
                       {formatCurrency(item.amount, preferences.currency)}

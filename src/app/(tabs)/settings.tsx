@@ -1,17 +1,17 @@
-import React from "react";
-import { View, Text, Switch, Pressable, ScrollView } from "react-native";
-import { Settings as SettingsIcon, Globe, Languages, Volume2, Database } from "lucide-react-native";
+import { Database, Globe, Languages, Volume2 } from "lucide-react-native";
+import { Pressable, Switch, Text, View } from "react-native";
+import { Button } from "../../components/ui/Button";
+import { Card } from "../../components/ui/Card";
+import { ScreenContainer } from "../../components/ui/ScreenContainer";
+import { useHaptics } from "../../hooks/useHaptics";
+import { useTranslation } from "../../lib/i18n";
 import { useSettingsStore } from "../../store/settingsStore";
 import { useTransactionStore } from "../../store/transactionStore";
-import { ScreenContainer } from "../../components/ui/ScreenContainer";
-import { Card } from "../../components/ui/Card";
-import { Button } from "../../components/ui/Button";
-import { useHaptics } from "../../hooks/useHaptics";
-import { MOCK_TRANSACTIONS, MOCK_BUDGETS } from "../../utils/mockData";
-import { useTranslation } from "../../lib/i18n";
+import { MOCK_BUDGETS, MOCK_TRANSACTIONS } from "../../utils/mockData";
 
 export default function SettingsScreen() {
-  const { preferences, setCurrency, setLanguage, setHapticsEnabled } = useSettingsStore();
+  const { preferences, setCurrency, setLanguage, setHapticsEnabled } =
+    useSettingsStore();
   const { resetAll, addTransaction, createBudget } = useTransactionStore();
   const { impact, notification, selection } = useHaptics();
   const { t } = useTranslation();
@@ -51,7 +51,10 @@ export default function SettingsScreen() {
       </View>
 
       {/* Profile summary mock */}
-      <Card variant="outline" className="p-4 mb-6 flex-row items-center justify-between">
+      <Card
+        variant="outline"
+        className="p-4 mb-6 flex-row items-center justify-between"
+      >
         <View className="flex-row items-center">
           <View className="w-12 h-12 rounded-full bg-primary/20 items-center justify-center mr-3 border border-primary/30">
             <Text className="text-primary text-lg font-bold">
@@ -78,11 +81,11 @@ export default function SettingsScreen() {
       <Text className="text-text-primary text-sm font-bold mb-3 pl-1">
         {t("settings.general")}
       </Text>
-      
+
       <Card variant="default" className="p-0 mb-6 overflow-hidden">
         {/* Currency Row */}
-        <View className="flex-row items-center justify-between p-4 border-b border-border">
-          <View className="flex-row items-center flex-1 pr-4">
+        <View className="gap-4 p-4 border-b border-border">
+          <View className="flex-row items-center">
             <Globe size={18} color="#A1A1AA" />
             <View className="ml-3">
               <Text className="text-text-primary text-sm font-semibold">
@@ -93,32 +96,34 @@ export default function SettingsScreen() {
               </Text>
             </View>
           </View>
-          
+
           {/* Quick select buttons */}
-          <View className="flex-row gap-1 bg-elevated p-0.5 rounded-sm">
-            {CURRENCIES.map((cur) => {
-              const isSelected = preferences.currency === cur;
-              return (
-                <Pressable
-                  key={cur}
-                  onPress={() => {
-                    selection();
-                    setCurrency(cur);
-                  }}
-                  className={`px-2 py-1 rounded-sm ${
-                    isSelected ? "bg-surface" : ""
-                  }`}
-                >
-                  <Text
-                    className={`text-[10px] font-bold ${
-                      isSelected ? "text-primary" : "text-text-secondary"
+          <View className="items-end">
+            <View className="flex-row gap-1 bg-elevated p-0.5 rounded-sm">
+              {CURRENCIES.map((cur) => {
+                const isSelected = preferences.currency === cur;
+                return (
+                  <Pressable
+                    key={cur}
+                    onPress={() => {
+                      selection();
+                      setCurrency(cur);
+                    }}
+                    className={`px-2 py-1 rounded-sm ${
+                      isSelected ? "bg-surface" : ""
                     }`}
                   >
-                    {cur}
-                  </Text>
-                </Pressable>
-              );
-            })}
+                    <Text
+                      className={`text-[10px] font-bold ${
+                        isSelected ? "text-primary" : "text-text-secondary"
+                      }`}
+                    >
+                      {cur}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
         </View>
 
@@ -135,7 +140,7 @@ export default function SettingsScreen() {
               </Text>
             </View>
           </View>
-          
+
           <View className="flex-row gap-1 bg-elevated p-0.5 rounded-sm">
             {[
               { code: "en", label: "English" },
@@ -179,7 +184,7 @@ export default function SettingsScreen() {
               </Text>
             </View>
           </View>
-          
+
           <Switch
             value={preferences.hapticsEnabled}
             onValueChange={handleToggleHaptics}
@@ -193,7 +198,7 @@ export default function SettingsScreen() {
       <Text className="text-text-primary text-sm font-bold mb-3 pl-1">
         {t("settings.developer")}
       </Text>
-      
+
       <Card variant="default" className="p-4 mb-6">
         <View className="flex-row items-center mb-3">
           <Database size={18} color="#A1A1AA" />
@@ -201,7 +206,7 @@ export default function SettingsScreen() {
             {t("settings.seeding.title")}
           </Text>
         </View>
-        
+
         <Text className="text-text-secondary text-xs mb-4">
           {t("settings.seeding.desc")}
         </Text>

@@ -1,14 +1,13 @@
+import { StatusBar } from "expo-status-bar";
 import React from "react";
 import {
   KeyboardAvoidingView,
-  ScrollView,
-  View,
   Platform,
   RefreshControl,
-  SafeAreaView as RNSafeAreaView,
+  ScrollView,
+  View,
 } from "react-native";
-import { SafeAreaView, Edge } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
+import { Edge, SafeAreaView } from "react-native-safe-area-context";
 
 export interface ScreenContainerProps {
   children: React.ReactNode;
