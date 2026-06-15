@@ -5,7 +5,6 @@ import {
   BarChart3,
   List,
   Percent,
-  RefreshCcw,
   TrendingDown,
   TrendingUp,
   Wallet,
@@ -24,7 +23,6 @@ import { useHaptics } from "../../hooks/useHaptics";
 import { useSettingsStore } from "../../store/settingsStore";
 import { useTransactionStore } from "../../store/transactionStore";
 import { formatCurrency } from "../../utils/formatters";
-import { MOCK_BUDGETS, MOCK_TRANSACTIONS } from "../../utils/mockData";
 
 import { cn } from "@/utils/helper";
 import { useTranslation } from "../../lib/i18n";
@@ -58,20 +56,20 @@ export default function HomeDashboard() {
   };
 
   // Seeding tool for reviewing UI foundation
-  const seedMockData = () => {
-    impact();
-    resetAll();
+  // const seedMockData = () => {
+  //   impact();
+  //   resetAll();
 
-    // Seed Transactions
-    MOCK_TRANSACTIONS.forEach((tx) => {
-      addTransaction(tx);
-    });
+  //   // Seed Transactions
+  //   MOCK_TRANSACTIONS.forEach((tx) => {
+  //     addTransaction(tx);
+  //   });
 
-    // Seed Budgets
-    MOCK_BUDGETS.forEach((b) => {
-      createBudget(b);
-    });
-  };
+  //   // Seed Budgets
+  //   MOCK_BUDGETS.forEach((b) => {
+  //     createBudget(b);
+  //   });
+  // };
 
   const recentTransactions = useMemo(() => {
     return transactions.slice(0, 3); // Display top 3 recent entries on dashboard
@@ -208,7 +206,8 @@ export default function HomeDashboard() {
           </Text>
         </View>
 
-        {transactions.length > 0 && (
+        {/* Seed mock data button - only visible when there are no transactions */}
+        {/* {transactions.length > 0 && (
           <Pressable
             onPress={seedMockData}
             className="flex-row items-center bg-surface border border-border px-3 py-1.5 rounded-sm active:bg-elevated"
@@ -218,7 +217,7 @@ export default function HomeDashboard() {
               {t("settings.seeding.seedBtn")}
             </Text>
           </Pressable>
-        )}
+        )} */}
       </View>
 
       {/* Financial Overview Summary Card Layout */}
@@ -372,7 +371,13 @@ export default function HomeDashboard() {
             description={t("dashboard.emptyState.description")}
             icon={Wallet}
             actionLabel={t("dashboard.emptyState.action")}
-            onAction={seedMockData}
+            onAction={() => {
+              impact();
+              router.push({
+                pathname: "/add-transaction-modal",
+                params: { type: "expense" },
+              });
+            }}
           />
         }
         showsVerticalScrollIndicator={false}
