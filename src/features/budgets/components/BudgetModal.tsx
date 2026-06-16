@@ -1,15 +1,15 @@
-import React, { useEffect, useMemo } from "react";
-import { View, Text, Pressable, ScrollView } from "react-native";
-import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Trash2 } from "lucide-react-native";
+import React, { useEffect, useMemo } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import * as z from "zod";
-import { Trash2, Plus } from "lucide-react-native";
+import { Button } from "../../../components/ui/Button";
+import { Input } from "../../../components/ui/Input";
+import { Modal } from "../../../components/ui/Modal";
+import { useHaptics } from "../../../hooks/useHaptics";
 import { useTransactionStore } from "../../../store/transactionStore";
 import { Budget } from "../../../types";
-import { Modal } from "../../../components/ui/Modal";
-import { Input } from "../../../components/ui/Input";
-import { Button } from "../../../components/ui/Button";
-import { useHaptics } from "../../../hooks/useHaptics";
 
 import { useTranslation } from "../../../lib/i18n";
 
@@ -51,11 +51,21 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       amount: z
         .string()
         .min(1, language === "ar" ? "المبلغ مطلوب" : "Amount is required")
-        .refine((val) => {
-          const num = parseFloat(val);
-          return !isNaN(num) && num > 0;
-        }, language === "ar" ? "يجب أن يكون المبلغ رقماً موجباً" : "Please enter a valid amount greater than 0"),
-      categoryId: z.string().min(1, language === "ar" ? "برجاء اختيار الفئة" : "Please select a category"),
+        .refine(
+          (val) => {
+            const num = parseFloat(val);
+            return !isNaN(num) && num > 0;
+          },
+          language === "ar"
+            ? "يجب أن يكون المبلغ رقماً موجباً"
+            : "Please enter a valid amount greater than 0",
+        ),
+      categoryId: z
+        .string()
+        .min(
+          1,
+          language === "ar" ? "برجاء اختيار الفئة" : "Please select a category",
+        ),
     });
   }, [language]);
 
@@ -86,7 +96,8 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       } else {
         reset({
           amount: "",
-          categoryId: expenseCategories.length > 0 ? expenseCategories[0].id : "",
+          categoryId:
+            expenseCategories.length > 0 ? expenseCategories[0].id : "",
         });
       }
       clearErrors();
@@ -106,7 +117,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
         (b) =>
           b.categoryId === data.categoryId &&
           b.month === activeMonth &&
-          b.year === activeYear
+          b.year === activeYear,
       );
 
       if (duplicate) {
@@ -143,10 +154,13 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
     <Modal
       visible={visible}
       onClose={onClose}
-      title={isEditMode ? t("modals.budget.editTitle") : t("modals.budget.createTitle")}
+      title={
+        isEditMode
+          ? t("modals.budget.editTitle")
+          : t("modals.budget.createTitle")
+      }
     >
       <ScrollView showsVerticalScrollIndicator={false} className="space-y-4">
-        
         {/* Limit Amount Input */}
         <Controller
           control={control}
@@ -209,7 +223,9 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                           }}
                           style={{
                             borderColor: isSelected ? cat.color : "#27272A",
-                            backgroundColor: isSelected ? `${cat.color}15` : "#18181B",
+                            backgroundColor: isSelected
+                              ? `${cat.color}15`
+                              : "#18181B",
                           }}
                           className="px-3.5 py-2.5 rounded-md border flex-row items-center mb-1 active:opacity-90"
                         >
@@ -218,7 +234,9 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
                             className="w-2.5 h-2.5 rounded-full mr-2"
                           />
                           <Text
-                            style={{ color: isSelected ? cat.color : "#A1A1AA" }}
+                            style={{
+                              color: isSelected ? cat.color : "#A1A1AA",
+                            }}
                             className="text-xs font-extrabold"
                           >
                             {(() => {
@@ -256,7 +274,11 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
 
           <View className="flex-1">
             <Button
-              label={isEditMode ? t("modals.budget.submitEdit") : t("modals.budget.submitCreate")}
+              label={
+                isEditMode
+                  ? t("modals.budget.submitEdit")
+                  : t("modals.budget.submitCreate")
+              }
               onPress={handleSubmit(onSubmit)}
               variant="primary"
               loading={isSubmitting}

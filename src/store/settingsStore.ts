@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
-import { UserPreferences, ThemePreference } from "../types";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { mmkvStorage } from "../services/storage";
+import { ThemePreference, UserPreferences } from "../types";
 
 interface SettingsState {
   preferences: UserPreferences;
@@ -27,17 +27,17 @@ export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       preferences: DEFAULT_PREFERENCES,
-      
+
       updatePreferences: (updates) =>
         set((state) => ({
           preferences: { ...state.preferences, ...updates },
         })),
-        
+
       setTheme: (theme) =>
         set((state) => ({
           preferences: { ...state.preferences, theme },
         })),
-        
+
       setCurrency: (currency) =>
         set((state) => ({
           preferences: { ...state.preferences, currency },
@@ -56,12 +56,12 @@ export const useSettingsStore = create<SettingsState>()(
         set((state) => ({
           preferences: { ...state.preferences, locale },
         })),
-        
+
       setHapticsEnabled: (enabled) =>
         set((state) => ({
           preferences: { ...state.preferences, hapticsEnabled: enabled },
         })),
-        
+
       resetPreferences: () =>
         set({
           preferences: DEFAULT_PREFERENCES,
@@ -70,6 +70,6 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: "settings-storage",
       storage: createJSONStorage(() => mmkvStorage),
-    }
-  )
+    },
+  ),
 );
