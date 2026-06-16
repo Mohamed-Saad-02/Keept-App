@@ -196,7 +196,7 @@ export default function AnalyticsScreen() {
                       {formatCurrency(item.amount, preferences.currency)}
                     </Text>
                     <Text className="text-text-muted text-[10px] font-medium mt-0.5">
-                      {Math.round(item.percentage)}%
+                      {Math.round(item.percentage)}% {t("analytics.ofTotalExpenses")}
                     </Text>
                   </View>
                 </View>

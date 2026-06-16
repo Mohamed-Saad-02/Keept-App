@@ -79,6 +79,7 @@ export const ar = {
         "قم بتسجيل المصروفات أو الدخل لإنشاء مخططات توزيع التدفقات النقدية.",
     },
     noBreakdown: "لا تتوفر تفاصيل للمصروفات",
+    ofTotalExpenses: "من إجمالي المصروفات",
     insights: {
       savingsPositiveTitle: "عادت ادخار ممتازة",
       savingsPositiveDesc:

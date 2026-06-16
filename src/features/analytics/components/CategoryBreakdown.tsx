@@ -74,7 +74,7 @@ export const CategoryBreakdown: React.FC<CategoryBreakdownProps> = ({
                 {formatCurrency(item.amount, currency)}
               </Text>
               <Text className="text-text-muted text-[10px] font-semibold mt-0.5">
-                {Math.round(item.percentage)}%
+                {Math.round(item.percentage)}% {t("analytics.ofTotalExpenses")}
               </Text>
             </View>
           </View>

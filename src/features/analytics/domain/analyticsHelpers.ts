@@ -1,5 +1,5 @@
-import { Transaction, Category } from "../../../types";
-import { DashboardSummary, CategoryAnalytics, MonthlyAnalytics, Insight } from "../types";
+import { Transaction, Category, Budget } from "../../../types";
+import { CategoryAnalytics, MonthlyAnalytics, Insight } from "../types";
 
 import { formatCurrency } from "../../../utils/formatters";
 
@@ -204,7 +204,12 @@ export const getMostExpensiveDay = (transactions: Transaction[]): number | null 
 export const getSpendingVelocity = (
   transactions: Transaction[],
   referenceDate: Date = new Date()
-): number => {
+): number | null => {
+  // Guard: if total transactions count is too low, skip velocity checks
+  if (transactions.length < 5) {
+    return null;
+  }
+
   // Current 7 days sum
   const startOfCurrent = new Date(referenceDate.getTime() - 6 * 24 * 60 * 60 * 1000);
   const startOfCurrentStr = startOfCurrent.toISOString().split("T")[0];
@@ -225,19 +230,25 @@ export const getSpendingVelocity = (
     }
   });
 
-  if (previousExpenses === 0) return currentExpenses > 0 ? 100 : 0;
+  // Guard: if previous 7 days spending is 0, skip to avoid infinity/100% misleading increase spike warnings
+  if (previousExpenses === 0) {
+    return null;
+  }
+
   return ((currentExpenses - previousExpenses) / previousExpenses) * 100;
 };
 
 export const generateFinancialInsights = (
   transactions: Transaction[],
   categories: Category[],
+  budgets: Budget[],
   currency: string,
-  t: (key: string, replace?: Record<string, string | number>) => string
+  t: (key: string, replace?: Record<string, string | number>) => string,
+  referenceDate: Date = new Date()
 ): Insight[] => {
   const insights: Insight[] = [];
-  const curMonthIncome = getCurrentMonthIncome(transactions);
-  const curMonthExpense = getCurrentMonthExpenses(transactions);
+  const curMonthIncome = getCurrentMonthIncome(transactions, referenceDate);
+  const curMonthExpense = getCurrentMonthExpenses(transactions, referenceDate);
   const rate = getSavingsRate(curMonthIncome, curMonthExpense);
 
   // 1. Savings Rate Insight
@@ -272,25 +283,49 @@ export const generateFinancialInsights = (
   // 2. High Category Cost Insight
   const topCat = getTopSpendingCategory(transactions, categories);
   if (topCat && topCat.percentage > 30) {
-    const catKey = `categories.${topCat.categoryId}`;
-    const localizedCatName = t(catKey);
-    const categoryName = localizedCatName === catKey ? topCat.categoryName : localizedCatName;
+    const currentMonth = referenceDate.getMonth();
+    const currentYear = referenceDate.getFullYear();
+    const categoryBudget = budgets.find(
+      (b) =>
+        b.categoryId === topCat.categoryId &&
+        b.month === currentMonth &&
+        b.year === currentYear
+    );
 
-    insights.push({
-      id: "insight-top-cat",
-      title: t("analytics.insights.topCatTitle", { category: categoryName }),
-      message: t("analytics.insights.topCatDesc", {
-        category: categoryName,
-        percent: Math.round(topCat.percentage),
-      }),
-      type: "warning",
-      icon: "PieChart",
-    });
+    let shouldWarn = false;
+    if (categoryBudget) {
+      // triggers warning IF the expense exceeds a specific percentage (e.g., 80%) of the user's defined Budget
+      shouldWarn = topCat.amount >= categoryBudget.amount * 0.8;
+    } else {
+      // If no budget exists for that category, use currency-agnostic percentage-based thresholds:
+      if (curMonthIncome > 0) {
+        shouldWarn = topCat.amount > curMonthIncome * 0.15;
+      } else {
+        shouldWarn = topCat.amount > curMonthExpense * 0.20;
+      }
+    }
+
+    if (shouldWarn) {
+      const catKey = `categories.${topCat.categoryId}`;
+      const localizedCatName = t(catKey);
+      const categoryName = localizedCatName === catKey ? topCat.categoryName : localizedCatName;
+
+      insights.push({
+        id: "insight-top-cat",
+        title: t("analytics.insights.topCatTitle", { category: categoryName }),
+        message: t("analytics.insights.topCatDesc", {
+          category: categoryName,
+          percent: Math.round(topCat.percentage),
+        }),
+        type: "warning",
+        icon: "PieChart",
+      });
+    }
   }
 
   // 3. Spending Velocity
-  const velocity = getSpendingVelocity(transactions);
-  if (Math.abs(velocity) > 20) {
+  const velocity = getSpendingVelocity(transactions, referenceDate);
+  if (velocity !== null && Math.abs(velocity) > 20) {
     if (velocity > 20) {
       insights.push({
         id: "insight-velocity-up",

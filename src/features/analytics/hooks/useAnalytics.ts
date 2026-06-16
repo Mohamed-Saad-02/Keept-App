@@ -20,8 +20,9 @@ import { DashboardSummary } from "../types";
 export const useAnalytics = () => {
   const transactions = useTransactionStore((state) => state.transactions);
   const categories = useTransactionStore((state) => state.categories);
+  const budgets = useTransactionStore((state) => state.budgets);
   const currency = useSettingsStore((state) => state.preferences.currency);
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
 
   return useMemo(() => {
     // 1. Calculate general balances
@@ -56,7 +57,7 @@ export const useAnalytics = () => {
     const spendingVelocity = getSpendingVelocity(transactions);
 
     // 7. Dynamic local rule-based insights feed
-    const insights = generateFinancialInsights(transactions, categories, currency, t);
+    const insights = generateFinancialInsights(transactions, categories, budgets, currency, t);
 
     return {
       summary,
@@ -67,7 +68,7 @@ export const useAnalytics = () => {
       spendingVelocity,
       savingsRate,
     };
-  }, [transactions, categories, currency, language, t]);
+  }, [transactions, categories, budgets, currency, t]);
 };
 
 export default useAnalytics;

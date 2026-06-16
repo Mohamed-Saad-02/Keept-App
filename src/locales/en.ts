@@ -79,6 +79,7 @@ export const en = {
         "Log expenses or incomes to generate cashflow distribution charts.",
     },
     noBreakdown: "No expense breakdown available",
+    ofTotalExpenses: "of total expenses",
     insights: {
       savingsPositiveTitle: "Excellent Savings Habits",
       savingsPositiveDesc:
