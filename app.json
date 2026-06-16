@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "finance",
-    "slug": "finance",
+    "name": "Keept",
+    "slug": "keept",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "finance",
+    "scheme": "keept",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -15,7 +15,7 @@
         "backgroundColor": "#0b0f1a"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mohamedsaad30112002.finance"
+      "package": "com.mohamedsaad30112002.keept"
     },
     "web": {
       "output": "static",
@@ -43,7 +43,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "2fff6e0b-90fc-4522-8cee-9223fdac37cb"
+        "projectId": "60d7d1f2-c600-4046-9fc7-232d8fcfb7f9"
       }
     }
   }
